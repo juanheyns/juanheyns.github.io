@@ -43,7 +43,7 @@ html.plain body { background: var(--paper); }
 .plain .photo::before { display: none; }
 .plain .photo img { border-radius: 6px; }
 
-/* the switch between the two views, at the end of the menu */
+/* the switch between the two styles */
 .view {
   padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; color: var(--pencil);
@@ -53,14 +53,16 @@ html.plain body { background: var(--paper); }
 .view:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 2px; }
 .view .to-notebook, .plain .view .to-plain { display: none; }
 .plain .view .to-notebook { display: inline; }
-/* In the notebook the switch lies on the desk above the book (the page headers have no room for it);
-   in the plain view it is the last item of the menu. */
-html:not(.plain) .top .view, .plain .view.on-desk { display: none; }
-.view.on-desk {
-  position: absolute; z-index: 5; top: .45rem; right: 1.5rem;
-  font: 400 1rem/1.4 "Kalam Text", "Kalam", cursive; color: rgba(236, 232, 222, .72);
-}
-.view.on-desk:hover { color: #fff; }
+/* The switch lies on the desk under the book's bottom-left corner. The book keeps 4.5rem of desk under it;
+   the switch takes a line of that, so the page still does not scroll. In the simple style it is the last line of the page. */
+.desk-foot { position: relative; width: min(96rem, 100% - 5rem); margin: -2.4rem auto 1rem; text-align: left; }
+.view.on-desk { font: 400 1rem/1.4 "Kalam Text", "Kalam", cursive; color: rgba(236, 232, 222, .72); }
+@media (max-width: 60rem) { .desk-foot { width: min(44rem, 100% - 3rem); padding-left: 6.75rem; } }   /* one page: the ribbon falls at the bottom left, so the switch goes right of it */
+.plain .book { margin-bottom: 2.5rem; }
+.plain .desk-foot { width: min(42rem, 100% - 3rem); margin: 0 auto 3rem; padding: 1.25rem 0 0; border-top: 1px solid var(--rule); }
+.plain .view.on-desk { color: var(--pencil); }
+.plain .view.on-desk:hover { color: var(--ink); }
+html:not(.plain) .view.on-desk:hover { color: #fff; }
 
 nav a, .view { white-space: nowrap; }
 
@@ -73,6 +75,6 @@ nav a, .view { white-space: nowrap; }
 
 @media print {
   html.plain body { background: none; }
-  .plain :is(nav, .skip, .turn) { display: none !important; }
+  .plain :is(nav, .skip, .turn, .desk-foot) { display: none !important; }
   .plain .book { width: auto; margin: 0; }
 }

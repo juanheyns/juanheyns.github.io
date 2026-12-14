@@ -78,7 +78,6 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
 <body>
   <a class="skip" href="#main">Skip to the text</a>
   <BowFilters />
-  <button class="view on-desk" type="button"><span class="to-plain">Plain view</span><span class="to-notebook">Notebook view</span></button>
   <div class="book">
     <div class="cover" aria-hidden="true"></div>
     <div class="ribbon" aria-hidden="true"><div class="ribbon-body"></div><RibbonTail /></div>
@@ -114,6 +113,8 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
     <button class="corner prev" type="button" aria-label="Previous page" hidden></button>
     <button class="corner next" type="button" aria-label="Next page" hidden></button>
   </div>
+  <!-- the switch between the two styles: on the desk under the book's bottom-left corner, or at the foot of the simple page -->
+  <div class="desk-foot"><button class="view on-desk" type="button"><span class="to-plain">Switch to Simple Style</span><span class="to-notebook">Switch to Notebook Style</span></button></div>
 
   <script>
     // Page turning. The flow scrolls sideways by one view (two pages, or one on narrow screens).
