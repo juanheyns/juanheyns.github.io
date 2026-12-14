@@ -31,7 +31,7 @@
 .prose > h2 + *, .prose > h3 + * { margin-top: 0; }
 .prose ul, .prose ol { padding-left: 1.5rem; }
 .prose ul { list-style: "– "; }
-.prose li::marker { color: var(--accent-ink); font-family: "Kalam Text", "Kalam", cursive; }
+.prose li::marker { color: var(--accent-ink); }   /* body font, like .points: a Kalam marker made each item 1px taller than a line */
 .prose blockquote { padding-left: 1.25rem; border-left: 2px solid var(--accent); color: var(--pencil); font-style: italic; }
 .prose blockquote > * { margin: 0; }
 .prose hr { border: 0; height: var(--lh); }

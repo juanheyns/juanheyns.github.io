@@ -10,4 +10,14 @@ Earlier this year, Maggie Appleton [described the idea of a "digital garden"](ht
 
 Today I was reminded of that talk when I tried to come up with a concept for a website where I can publish my experiments and notes. The concept I came up with is a red Moleskine-style notebook, where I can write without worrying about the content needing to be perfect.
 
+### What works
+
+- I really like the look and feel.
+- It is minimal.
+
+### What doesn't work
+
+- Rendering is a bit slow, because of small details such as the pages lifting at the spine and settling again towards the edges.
+- The navigation might confuse someone who comes here for the first time.
+
 The source of this notebook is [on GitHub](https://github.com/juanheyns/juanheyns.github.io).
