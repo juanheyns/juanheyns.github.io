@@ -1,0 +1,78 @@
+/* The plain view: the same pages without the notebook. No desk, cover, page stack, bow filters or page turns;
+   one column of text that scrolls. Same fonts, pen red and highlighter.
+   <html class="plain"> turns it on: see the script in the head of Notebook.astro (the reader's choice, phones,
+   reduced motion, printing). Imported last, so it wins over the notebook styles. */
+
+html.plain body { background: var(--paper); }
+
+/* everything that only makes the notebook */
+.plain :is(.cover, .ribbon, .sag, .page.right, .folio, .cont, .corner, .index-col, .title-space, .snaps, .bow-filters) { display: none !important; }
+.plain .page > .running { display: none !important; }
+
+.plain .book { display: block; position: static; width: min(42rem, 100% - 3rem); margin: 0 auto 4rem; }
+
+/* the left page only carries the name and menu: a header with one ruled line under it */
+.plain .page {
+  display: block; position: static; height: auto; padding: 0; border-radius: 0;
+  background: none; clip-path: none; filter: none;
+}
+.plain .page::after { display: none; }
+.plain .page.left { border-bottom: 1px solid var(--rule); margin-bottom: calc(var(--lh) * 2); }
+.plain .page > .top { position: static; height: auto; padding: 1.75rem 0 1rem; visibility: visible; }
+
+/* the text: no layer, no columns, no paging */
+.plain .bow { position: static; filter: none; overflow: visible; contain: none; pointer-events: auto; }
+.plain .flow { position: static; height: auto; padding: 0; overflow: visible; pointer-events: auto; opacity: 1; transition: none; }
+.plain .columns { column-count: auto; columns: auto; height: auto; }
+.plain .page-title {
+  position: static; margin: 0 0 var(--lh) !important;
+  font: 700 2.3rem/calc(var(--lh) * 2) "Kalam Text", "Kalam", cursive; letter-spacing: -0.01em;
+}
+.plain .columns > .entry-meta:first-of-type, .plain .columns > .index-col + .title-space + * { margin-top: 0 !important; }
+.plain .more { display: block; }
+
+/* code: a plain block, not a taped slip */
+.plain .prose pre {
+  margin: var(--lh) 0 0 !important; border-top: 0; transform: none; filter: none;
+  background: rgba(34, 32, 28, .05) !important; border-radius: 6px; padding: 14px 1.25rem;
+}
+.plain .prose pre::before, .plain .prose pre::after { display: none; }
+
+/* the photo: no tape, not tilted */
+.plain .photo { transform: none; filter: none; border-top: 0; padding: 0; background: none; }
+.plain .photo::before { display: none; }
+.plain .photo img { border-radius: 6px; }
+
+/* the switch between the two views, at the end of the menu */
+.view {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--pencil);
+  text-decoration: underline dotted; text-decoration-color: var(--accent); text-underline-offset: 4px;
+}
+.view:hover { color: var(--ink); }
+.view:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 2px; }
+.view .to-notebook, .plain .view .to-plain { display: none; }
+.plain .view .to-notebook { display: inline; }
+/* In the notebook the switch lies on the desk above the book (the page headers have no room for it);
+   in the plain view it is the last item of the menu. */
+html:not(.plain) .top .view, .plain .view.on-desk { display: none; }
+.view.on-desk {
+  position: absolute; z-index: 5; top: .45rem; right: 1.5rem;
+  font: 400 1rem/1.4 "Kalam Text", "Kalam", cursive; color: rgba(236, 232, 222, .72);
+}
+.view.on-desk:hover { color: #fff; }
+
+nav a, .view { white-space: nowrap; }
+
+/* phones: the menu goes on its own line under the name */
+@media (max-width: 46rem) {
+  .plain .page > .top { flex-wrap: wrap; row-gap: .6rem; padding-top: 1.25rem; }
+  .plain nav { gap: 1.25rem; font-size: 1.05rem; }
+  .plain .page-title { font-size: 1.9rem; line-height: calc(var(--lh) * 1.5); }
+}
+
+@media print {
+  html.plain body { background: none; }
+  .plain :is(nav, .skip, .turn) { display: none !important; }
+  .plain .book { width: auto; margin: 0; }
+}

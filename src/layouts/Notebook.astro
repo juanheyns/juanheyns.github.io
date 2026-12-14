@@ -11,6 +11,7 @@ import "../styles/page-edges.css";
 import "../styles/notebook.css";
 import "../styles/blog.css";
 import "../styles/paging.css";
+import "../styles/plain.css";
 import Header, { type Section } from "../components/Header.astro";
 import Index from "../components/Index.astro";
 import BowFilters from "../components/BowFilters.astro";
@@ -44,6 +45,17 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
   {[kalam400, kalam700, newsreader].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   <!-- Show nothing but the desk until the fonts are in, so the text never changes font after it shows.
        Without JavaScript nothing is hidden; if a font is slow, the page shows after 3 seconds anyway. -->
+  <!-- The plain view (plain.css): the reader's choice, kept in this browser. Without a choice: plain on phones
+       and with reduced motion, the notebook elsewhere. Set here, before the first paint, so the other view never shows first. -->
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      let saved = null;
+      try { saved = localStorage.getItem("view"); } catch {}
+      const plain = saved ? saved === "plain" : matchMedia("(max-width: 60rem), (prefers-reduced-motion: reduce)").matches;
+      root.classList.toggle("plain", plain);
+    })();
+  </script>
   <script is:inline>
     (() => {
       const root = document.documentElement;
@@ -66,6 +78,7 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
 <body>
   <a class="skip" href="#main">Skip to the text</a>
   <BowFilters />
+  <button class="view on-desk" type="button"><span class="to-plain">Plain view</span><span class="to-notebook">Notebook view</span></button>
   <div class="book">
     <div class="cover" aria-hidden="true"></div>
     <div class="ribbon" aria-hidden="true"><div class="ribbon-body"></div><RibbonTail /></div>
@@ -116,7 +129,12 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
 
     let step = 1, count = 1, perView = 2, page = 0;
 
+    // In the plain view the text scrolls like any page: no measuring, no page turns.
+    const root = document.documentElement;
+    const plain = () => root.classList.contains("plain");
+
     function measure() {
+      if (plain()) return;
       const cs = getComputedStyle(cols);
       const gap = parseFloat(cs.columnGap) || 0;
       perView = parseInt(cs.columnCount) || 1;
@@ -156,6 +174,7 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
     }
 
     function go(i: number) {
+      if (plain()) return;
       i = Math.min(count - 1, Math.max(0, i));
       if (i === page) return;
       if (still.matches) { flow.scrollTo({ left: i * step }); return; }
@@ -170,6 +189,7 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
     const book = document.querySelector<HTMLElement>(".book")!;
     let swipe = 0, turned = false, idle = 0, lockUntil = 0;
     book.addEventListener("wheel", (e) => {
+      if (plain()) return;
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();   // also stops Safari's swipe-back gesture over the book
       // The gesture ends after 200 ms without events, and never sooner than 600 ms after a turn.
@@ -182,6 +202,7 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
     let touchX = 0, touchY = 0;
     book.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
     book.addEventListener("touchend", (e) => {
+      if (plain()) return;
       const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
       if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(page - Math.sign(dx));
     }, { passive: true });
@@ -189,10 +210,26 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
     next.addEventListener("click", () => go(page + 1));
     cont.addEventListener("click", () => go(page + 1));
     document.addEventListener("keydown", (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input, textarea, [contenteditable]")) return;
+      if (plain() || e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input, textarea, [contenteditable]")) return;
       if (e.key === "ArrowRight") { go(page + 1); e.preventDefault(); }
       if (e.key === "ArrowLeft") { go(page - 1); e.preventDefault(); }
     });
+    // The switch between the two views. The choice is kept in this browser.
+    function setView(toPlain: boolean) {
+      root.classList.toggle("plain", toPlain);
+      if (toPlain) book.removeAttribute("data-later");
+      else requestAnimationFrame(measure);
+    }
+    document.querySelectorAll<HTMLButtonElement>(".view").forEach((b) => b.addEventListener("click", () => {
+      const toPlain = !plain();
+      try { localStorage.setItem("view", toPlain ? "plain" : "notebook"); } catch {}
+      setView(toPlain);
+    }));
+    // Printing always uses the plain view.
+    let printing = false, printedFromPlain = false;
+    addEventListener("beforeprint", () => { if (!printing) { printing = true; printedFromPlain = plain(); } setView(true); });
+    addEventListener("afterprint", () => { printing = false; if (!printedFromPlain) setView(false); });
+
     new ResizeObserver(measure).observe(flow);
     document.fonts.ready.then(measure);
   </script>
