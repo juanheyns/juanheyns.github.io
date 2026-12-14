@@ -1,0 +1,167 @@
+/* A book of fixed size. Text flows in page-sized columns: one column per page, a spread shows two.
+   Every size is a whole number of ruled lines, so text stays on the lines on every page. */
+
+:root {
+  --pad-out: 4.5rem;                  /* outer margin of a page */
+  --pad-in: 4rem;                     /* inner margin, at the fold */
+  --text-top: calc(var(--lh) * 4);    /* text starts on the 2nd ruled line: the line of the name or title, then one empty line */
+  /* page height: a Moleskine-like shape, but never taller than the screen; rounded down to whole lines */
+  --page-h: round(down, clamp(calc(var(--lh) * 16), min(min(96rem, 100vw - 5rem) / 2 * 1.42, 100svh - 8rem), calc(var(--lh) * 40)), var(--lh));
+  --text-h: calc(var(--page-h) - var(--text-top) - var(--lh) * 2);
+}
+
+.page { height: var(--page-h); }
+.book { margin-top: 2rem; margin-bottom: 4.5rem; }
+body { display: flow-root; }   /* the book's margins stay inside body, so the page does not scroll when the book fits */
+
+/* The flow reaches up into the top margin (as padding) so the first title can sit there, level with the name.
+   Clicks in that margin go through to the menu underneath. */
+.flow {
+  position: absolute; z-index: 2;
+  top: 0; padding-top: var(--text-top); height: calc(var(--text-top) + var(--text-h));
+  pointer-events: none;
+  left: var(--pad-out); right: var(--pad-out);
+  /* Not a native scroller: Safari gives a scroller its own layer and then skips the bow filter on it.
+     The script turns pages by setting scrollLeft, and handles swipes itself. */
+  overflow: hidden;
+  scrollbar-width: none;
+  transition: opacity .14s ease;
+  outline: none;
+}
+.flow::-webkit-scrollbar { display: none; }
+.flow.turning { opacity: 0; }
+
+.columns {
+  height: 100%; pointer-events: auto; touch-action: pan-y pinch-zoom;   /* sideways swipes turn the page (script) */
+  column-count: 2;
+  column-gap: calc(var(--pad-in) * 2);
+  column-fill: auto;
+  line-height: var(--lh); font-size: 1.15rem;
+}
+.snaps { position: absolute; top: 0; left: 0; height: 1px; }
+.snaps span { position: absolute; top: 0; height: 1px; scroll-snap-align: start; }
+
+/* rhythm: one empty line between blocks, none at the top of a page */
+.columns > * { margin: 0; position: relative; z-index: 1; }
+.columns > * + * { margin-top: var(--lh); }
+.entry-meta + h1, .section-title + * { margin-top: 0 !important; }
+/* First spread: the title stands in the top margin of the right page, on the same line as the name on the left
+   page, in the same font and size as the name. A long title goes on to the first ruled line.
+   It is outside the columns: browsers (Safari) will not draw column content above the top of a column.
+   An invisible copy, as the first thing in the right column, keeps the space under the title free;
+   its negative margin gives back the line the title takes from the margin. */
+.page-title, .columns > .title-space {
+  font: 700 1.6rem/var(--lh) "Kalam Text", "Kalam", cursive; letter-spacing: 0;   /* = .name */
+}
+.page-title {
+  position: absolute; z-index: 1; margin: 0 !important;
+  top: calc(var(--text-top) - var(--lh) * 2);   /* the line of the name */
+  left: calc(50% + var(--pad-in)); right: 0;
+}
+.columns > .title-space {
+  visibility: hidden; break-before: column; break-inside: avoid;
+  margin-top: 0 !important; margin-bottom: calc(var(--lh) * -1) !important;
+}
+.title-space + * { margin-top: 0 !important; }
+.title-space + .entry-meta { margin-bottom: var(--lh) !important; }
+
+/* the first page of the book is the index; the text starts on the facing page */
+.index-col { break-after: column; }
+.index-col > * { margin: 0; }
+.more { display: none; }
+/* After the first page: no name and menu, only a running head, "…Title", on the same line.
+   A title too long for the line is cut at the end with a second "…". */
+.page > .running {
+  position: absolute; top: 0; left: 4.5rem; right: 4rem; height: calc(var(--lh) * 3); z-index: 1;
+  display: none; align-items: center; gap: .05em; margin: 0; white-space: nowrap;
+  font: 700 1.6rem/1 "Kalam Text", "Kalam", cursive; color: var(--ink);   /* = .name */
+}
+.page.left > .running { top: var(--lh); }   /* the line of the name; one empty line follows, then the text */
+.running .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.running .c { flex: none; color: var(--pencil); }
+.book[data-later] .page > .top { visibility: hidden; }
+.book[data-later] .page.left > .running { display: flex; }
+
+/* never split these across two pages */
+.experiment, .prose pre, .slip, .photo, .points li, .fixes li, .index li, .more li { break-inside: avoid; }
+h1, h2, h3, .project-name, .section-title { break-after: avoid; }
+h1 { break-inside: avoid; }
+
+/* margin notes: no free margin on a page that holds text, so the note is written above its paragraph */
+.note {
+  position: relative !important; left: auto !important; width: auto !important;
+  display: block; transform: rotate(-1deg) !important;
+  font: 400 1.1rem/var(--lh) "Kalam Text", "Kalam", cursive !important;
+}
+.note::after { content: "" !important; }
+
+/* page numbers, handwritten on the last line of each page */
+.folio {
+  position: absolute; z-index: 2; bottom: var(--lh); height: var(--lh);
+  font: 400 1.1rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--pencil);
+}
+.folio.left { left: var(--pad-out); }
+.folio.right { right: var(--pad-out); }
+
+/* "continues…" on the last line of the right page, before the page number, while there is a next page.
+   It matches the "…" that opens the running head on the next page. A click turns the page. */
+.cont {
+  position: absolute; z-index: 2; bottom: var(--lh); height: var(--lh);
+  right: calc(var(--pad-out) + 2.25rem);
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--accent-ink);
+}
+.cont[hidden] { display: none; }
+.cont:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+
+/* dog-eared corners: turn to the previous or next page */
+.corner {
+  position: absolute; z-index: 3; bottom: 0; width: 30px; height: 30px; padding: 0; border: 0; cursor: pointer;
+  transition: width .12s ease, height .12s ease;
+}
+.corner.next {
+  right: 0; border-bottom-right-radius: 14px;
+  background: linear-gradient(to top left, #ddd4bc 0 50%, rgba(70,50,20,.25) 50% calc(50% + 1px), #fdfaf2 calc(50% + 1px), #ece4cf);
+}
+.corner.prev {
+  left: 0; border-bottom-left-radius: 14px;
+  background: linear-gradient(to top right, #e4dcc6 0 50%, rgba(70,50,20,.2) 50% calc(50% + 1px), #fffcf5 calc(50% + 1px), #efe8d4);
+}
+.corner:hover, .corner:focus-visible { width: 42px; height: 42px; }
+.corner:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.corner[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow, .corner { transition: none; }
+}
+
+/* ---------- Narrow screens: one page at a time, the index at the end ---------- */
+@media (max-width: 60rem) {
+  :root {
+    --pad-out: 4rem; --pad-in: 6rem;
+    --text-top: calc(var(--lh) * 3);
+    --page-h: round(down, clamp(calc(var(--lh) * 14), 100svh - 7rem, calc(var(--lh) * 40)), var(--lh));
+  }
+  .flow { left: var(--pad-in); right: var(--pad-out); }
+  .columns { column-count: 1; column-gap: calc(var(--pad-in) + var(--pad-out)); }
+  .index-col { display: none; }
+  /* one page: the name and menu use the top margin, so the title starts on the first ruled line */
+  .page-title { top: var(--text-top); left: 0; right: 0; }
+  .page.right > .running { left: 6rem; right: 4rem; }
+  .book[data-later] .page.right > .running { display: flex; }
+  .columns > .title-space { break-before: auto; margin-bottom: 0 !important; }
+  .title-space + :not(.entry-meta) { margin-top: var(--lh) !important; }
+  .more { display: block; margin-top: calc(var(--lh) * 2) !important; }
+  .folio.left { display: none; }
+}
+@media (max-width: 46rem) {
+  :root { --pad-out: 1.5rem; --pad-in: 2.25rem; }
+  .page-title, .columns > .title-space, .page > .running { font-size: 1.3rem; }   /* = .name here */
+  .page.right > .running { left: 2.25rem; right: 1.5rem; }
+  /* compact experiment box: each label on the same line as its text */
+  .experiment { display: block; }
+  .experiment dt { display: inline; margin-right: .4rem; line-height: 1; }
+  .experiment dd { display: inline; }
+  .experiment dd::after { content: ""; display: block; }
+  .prose pre { font-size: .85rem; }   /* a short command fits on one line */
+}

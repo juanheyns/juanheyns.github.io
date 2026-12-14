@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import Notebook from "../layouts/Notebook.astro";
+import T from "../components/T.astro";
+import { person, footer } from "../data/profile";
+import photo from "../assets/juan.jpg";
+const linkedin = person.links.find((l) => l.label === "LinkedIn")!.href;
+---
+<Notebook title="About" description="Juan Heyns builds software where mistakes are expensive, and makes AI agents safe to use inside it." section="about">
+  <figure class="photo"><Image src={photo} alt="Juan Heyns" width={320} height={320} /></figure>
+  <p>I'm Juan Heyns. I build software for systems where mistakes are expensive, and I make AI agents safe to use inside them.</p>
+  <p>{person.intro[1]}</p>
+  <p>This notebook is where I write down my experiments: what I wanted to know, what I tried, and what happened. That includes the ones that did not work.</p>
+  <h2 class="section-title clear">Elsewhere</h2>
+  <ul class="points">
+    <li><a href="https://github.com/juanheyns">GitHub</a></li>
+    <li>{typeof linkedin === "string" ? <a href={linkedin}>LinkedIn</a> : <T value={linkedin} />}</li>
+  </ul>
+  <p class="section-intro">{footer.line}</p>
+</Notebook>

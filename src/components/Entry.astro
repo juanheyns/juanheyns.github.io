@@ -1,0 +1,32 @@
+---
+import { render } from "astro:content";
+import { entries, entryMeta, entryUrl, type Entry } from "../lib/entries";
+
+interface Props { entry: Entry; }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const x = entry.data.experiment;
+
+const list = await entries(); // notebook order: oldest first
+const i = list.findIndex((e) => e.id === entry.id);
+const earlier = i > 0 ? list[i - 1] : undefined;
+const later = i >= 0 && i < list.length - 1 ? list[i + 1] : undefined;
+---
+<p class="entry-meta">{entryMeta(entry)}</p>
+
+{x && (
+  <dl class="experiment">
+    <dt>Question</dt><dd>{x.question}</dd>
+    <dt>Tried</dt><dd>{x.tried}</dd>
+    <dt>Result</dt><dd><mark>{x.result}</mark>{x.resultNote && ` ${x.resultNote}`}</dd>
+  </dl>
+)}
+
+<div class="prose"><Content /></div>
+
+{(earlier || later) && (
+  <nav class="turn" aria-label="More entries">
+    {earlier && <a class="earlier" href={entryUrl(earlier)}>Earlier: {earlier.data.title}</a>}
+    {later && <a class="later" href={entryUrl(later)}>Later: {later.data.title}</a>}
+  </nav>
+)}

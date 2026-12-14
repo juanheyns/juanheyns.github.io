@@ -1,0 +1,200 @@
+---
+// The open notebook. The book has a fixed size; text flows from page to page and the reader turns pages.
+// Spread 1: the left page holds the index, the right page starts the text. Later spreads: text on both pages.
+// On narrow screens one page shows at a time and the index moves to the end.
+import "@fontsource/kalam/400.css";
+import "@fontsource/kalam/700.css";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/page-edges.css";
+import "../styles/notebook.css";
+import "../styles/blog.css";
+import "../styles/paging.css";
+import Header, { type Section } from "../components/Header.astro";
+import Index from "../components/Index.astro";
+import BowFilters from "../components/BowFilters.astro";
+// The fonts every page uses at once: preloaded, so they arrive with the CSS and the text does not change font after it shows.
+import kalam400 from "../fonts/kalam-text-400.woff2?url";
+import kalam700 from "../fonts/kalam-text-700.woff2?url";
+import newsreader from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url";
+import RibbonTail from "../components/RibbonTail.astro";
+
+interface Props {
+  title: string;
+  heading?: string; // the h1 on the page; defaults to title
+  description: string;
+  section: Section;
+  current?: string; // id of the entry on this page, highlighted in the index
+  canonical?: string;
+}
+const { title, heading = title, description, section, current, canonical } = Astro.props;
+const docTitle = title === "Juan Heyns" ? title : `${title} | Juan Heyns`;
+const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{docTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={url}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  {[kalam400, kalam700, newsreader].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  <!-- Show nothing but the desk until the fonts are in, so the text never changes font after it shows.
+       Without JavaScript nothing is hidden; if a font is slow, the page shows after 3 seconds anyway. -->
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      root.classList.add("wait-fonts");
+      const show = () => root.classList.remove("wait-fonts");
+      const fonts = ['400 1em "Kalam Text"', '700 1em "Kalam Text"', '1em "Newsreader Variable"'];
+      // Ask for the fonts once the whole page is read: then every @font-face rule is known.
+      const ready = () => Promise.all(fonts.map((f) => document.fonts.load(f)));
+      const parsed = new Promise((r) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r, { once: true }) : r());
+      Promise.race([parsed.then(ready), new Promise((r) => setTimeout(r, 3000))]).then(show, show);
+    })();
+  </script>
+  <style is:inline>.wait-fonts body { visibility: hidden; }</style>
+  <meta name="theme-color" content="#353e48">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={url}>
+  <meta property="og:type" content={current ? "article" : "website"}>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the text</a>
+  <BowFilters />
+  <div class="book">
+    <div class="cover" aria-hidden="true"></div>
+    <div class="ribbon" aria-hidden="true"><div class="ribbon-body"></div><RibbonTail /></div>
+    <div class="sag left" aria-hidden="true"></div>
+    <div class="sag right" aria-hidden="true"></div>
+
+    <aside class="page left" aria-label="Name and menu"><Header section={section} /><p class="running" aria-hidden="true"><span class="c">…</span><span class="t">{heading}</span></p></aside>
+    <div class="page right"><Header section={section} /><p class="running" aria-hidden="true"><span class="c">…</span><span class="t">{heading}</span></p></div>
+
+    <!-- The text of both pages: one flow, laid out in page-sized columns.
+         .bow does not scroll and covers the whole book: it carries the filter that bows the text with the pages. -->
+    <div class="bow">
+    <main class="flow" id="main" tabindex="-1">
+      <!-- The title sits outside the columns, so it can rise into the top margin level with the name.
+           An invisible copy in the columns keeps the same space free under it. -->
+      <h1 class="page-title">{heading}</h1>
+      <div class="columns">
+        <section class="index-col" aria-label="Index">
+          <p class="hand">Notes from my experiments: building software where mistakes are expensive, and making AI agents safe to use inside it.</p>
+          <section class="index"><Index current={current} /></section>
+        </section>
+        <div class="title-space" aria-hidden="true">{heading}</div>
+        <slot />
+        <section class="more" aria-label="Index"><Index current={current} /></section>
+      </div>
+      <div class="snaps" aria-hidden="true"></div>
+    </main>
+    </div>
+
+    <span class="folio left" aria-hidden="true">1</span>
+    <span class="folio right" aria-hidden="true">2</span>
+    <button class="cont" type="button" hidden>continues…</button>
+    <button class="corner prev" type="button" aria-label="Previous page" hidden></button>
+    <button class="corner next" type="button" aria-label="Next page" hidden></button>
+  </div>
+
+  <script>
+    // Page turning. The flow scrolls sideways by one view (two pages, or one on narrow screens).
+    const flow = document.querySelector<HTMLElement>(".flow")!;
+    const cols = flow.querySelector<HTMLElement>(".columns")!;
+    const snaps = flow.querySelector<HTMLElement>(".snaps")!;
+    const prev = document.querySelector<HTMLButtonElement>(".corner.prev")!;
+    const next = document.querySelector<HTMLButtonElement>(".corner.next")!;
+    const cont = document.querySelector<HTMLButtonElement>(".cont")!;
+    const folioL = document.querySelector<HTMLElement>(".folio.left")!;
+    const folioR = document.querySelector<HTMLElement>(".folio.right")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+    let step = 1, count = 1, perView = 2, page = 0;
+
+    function measure() {
+      const cs = getComputedStyle(cols);
+      const gap = parseFloat(cs.columnGap) || 0;
+      perView = parseInt(cs.columnCount) || 1;
+      step = flow.clientWidth + gap;
+      snaps.replaceChildren();
+      count = Math.max(1, Math.ceil((flow.scrollWidth + gap) / step - 0.01));
+      // One snap point per view. The last one is a full view wide, so a half-filled last spread can still be reached.
+      snaps.replaceChildren(...Array.from({ length: count }, (_, i) => {
+        const s = document.createElement("span");
+        s.style.left = `${i * step}px`;
+        s.style.width = `${flow.clientWidth}px`;
+        return s;
+      }));
+      flow.scrollTo({ left: Math.min(page, count - 1) * step });
+      antialias();
+      update();
+    }
+
+    // The bow filters anti-alias by sampling at fractions of a device pixel; match them to this screen.
+    function antialias() {
+      const svg = document.querySelector<SVGElement>(".bow-filters");
+      const disp = Number(svg?.dataset.disp) || 16;
+      svg?.querySelectorAll<SVGElement>("feFuncR[data-aa]").forEach((fn) => {
+        fn.setAttribute("intercept", String(Number(fn.dataset.aa) / 8 / devicePixelRatio / disp));
+      });
+    }
+
+    function update() {
+      page = Math.min(count - 1, Math.max(0, Math.round(flow.scrollLeft / step)));
+      // After the first page, a running head ("…Title") takes the place of the name and menu.
+      document.querySelector(".book")!.toggleAttribute("data-later", page > 0);
+      prev.hidden = page <= 0;
+      next.hidden = page >= count - 1;
+      cont.hidden = next.hidden;   // "continues…" at the foot of the page while there is more to read
+      if (perView === 2) { folioL.textContent = String(2 * page + 1); folioR.textContent = String(2 * page + 2); }
+      else { folioR.textContent = String(page + 1); }
+    }
+
+    function go(i: number) {
+      i = Math.min(count - 1, Math.max(0, i));
+      if (i === page) return;
+      if (still.matches) { flow.scrollTo({ left: i * step }); return; }
+      flow.classList.add("turning");
+      setTimeout(() => { flow.scrollTo({ left: i * step }); flow.classList.remove("turning"); }, 140);
+    }
+
+    flow.addEventListener("scroll", update, { passive: true });
+
+    // Swipes. The flow is not a native scroller (see paging.css), so a sideways swipe turns the page here:
+    // one turn per gesture, on a trackpad or a touch screen.
+    const book = document.querySelector<HTMLElement>(".book")!;
+    let swipe = 0, turned = false, idle = 0, lockUntil = 0;
+    book.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();   // also stops Safari's swipe-back gesture over the book
+      // The gesture ends after 200 ms without events, and never sooner than 600 ms after a turn.
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { swipe = 0; turned = false; }, Math.max(200, lockUntil - performance.now()));
+      if (turned) return;
+      swipe += e.deltaX;
+      if (Math.abs(swipe) > 40) { go(page + Math.sign(swipe)); turned = true; lockUntil = performance.now() + 600; }
+    }, { passive: false });
+    let touchX = 0, touchY = 0;
+    book.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+    book.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(page - Math.sign(dx));
+    }, { passive: true });
+    prev.addEventListener("click", () => go(page - 1));
+    next.addEventListener("click", () => go(page + 1));
+    cont.addEventListener("click", () => go(page + 1));
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest("input, textarea, [contenteditable]")) return;
+      if (e.key === "ArrowRight") { go(page + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { go(page - 1); e.preventDefault(); }
+    });
+    new ResizeObserver(measure).observe(flow);
+    document.fonts.ready.then(measure);
+  </script>
+</body>
+</html>

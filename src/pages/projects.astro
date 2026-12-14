@@ -1,0 +1,37 @@
+---
+import Notebook from "../layouts/Notebook.astro";
+import { featured, groups, longOne, upstream } from "../data/profile";
+---
+<Notebook title="Projects" description="Open source tools I built because I needed them, most of them for living with coding agents." section="projects">
+  <p class="lede">Things I built because I needed them. Most are about living with coding agents.</p>
+
+  <h2 class="project-name"><a href={featured.href}>{featured.name}</a><span class="meta">{featured.meta}</span></h2>
+  <p><em>{featured.tagline}</em> {featured.body.join(" ")}</p>
+  <ul class="points">{featured.points.map((pt) => <li>{pt}</li>)}</ul>
+  <div class="slip">{featured.install}</div>
+  <p>Read <a href={featured.docs}>the brnr docs</a>.</p>
+
+  {groups.map((g) => (
+    <>
+      <h2 class="section-title">{g.title}</h2>
+      <p class="section-intro">{g.intro}</p>
+      {g.projects.map((pr) => (
+        <>
+          <h3 class="project-name"><a href={pr.href}>{pr.name}</a><span class="meta">{pr.meta}</span></h3>
+          <p>{pr.line}</p>
+        </>
+      ))}
+    </>
+  ))}
+
+  <h2 class="section-title">The long one</h2>
+  <p><a href={longOne.href}>{longOne.name}</a>{longOne.body}</p>
+
+  <h2 class="section-title">Fixes upstream</h2>
+  <p class="section-intro">{upstream.intro}</p>
+  <ol class="fixes">
+    {upstream.fixes.map((f) => (
+      <li><span class="n">{f.year}</span><span><a href={f.href}>{f.repo}</a>: {f.line}</span></li>
+    ))}
+  </ol>
+</Notebook>

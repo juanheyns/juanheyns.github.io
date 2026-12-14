@@ -1,0 +1,17 @@
+---
+// The notebook opens on the entry written last.
+import Notebook from "../layouts/Notebook.astro";
+import Entry from "../components/Entry.astro";
+import { newest, entryUrl } from "../lib/entries";
+
+const latest = await newest();
+---
+{latest ? (
+  <Notebook title={latest.data.title} description={latest.data.summary} section="notebook" current={latest.id} canonical={entryUrl(latest)}>
+    <Entry entry={latest} />
+  </Notebook>
+) : (
+  <Notebook title="Juan Heyns" heading="The first page is still empty" description="Notes from my experiments." section="notebook">
+    <p class="entry-meta">No. 1</p>
+  </Notebook>
+)}

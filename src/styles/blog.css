@@ -1,0 +1,113 @@
+/* Clear, matte office tape: frosted, the paper shows through; a faint sheen, a thin edge, torn ends.
+   Neutral on purpose: the accent red and the yellow highlighter mean "important". */
+:root {
+  /* grain (matte texture) over a warm grey frost; the frost softens the lines and edges under the tape */
+  --tape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .33  0 0 0 0 .3  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E") 0 0 / 90px 90px,
+    linear-gradient(172deg, rgba(245,243,237,.60), rgba(232,229,221,.48) 38%, rgba(227,224,216,.46) 68%, rgba(241,239,233,.56));
+  --tape-edge: inset 0 0 0 1px rgba(90,80,60,.18), inset 0 1px 0 rgba(255,255,255,.45);
+  --tape-ends: polygon(0 0, 100% 0, 97% 12%, 100% 24%, 96.5% 37%, 100% 50%, 97% 63%, 100% 76%, 96.5% 88%, 100% 100%, 0 100%, 3% 88%, 0 76%, 3.5% 63%, 0 50%, 3% 37%, 0 24%, 3.5% 12%);
+}
+
+/* Blog content on the notebook pages. Every block keeps the line rhythm (--lh), so text sits on the ruled lines. */
+
+/* ---------- Rhythm on the right page: one empty line between blocks ---------- */
+.page.right > * + * { margin-top: var(--lh); }
+.page.right > .top + *, .entry-meta + h1, .section-title + * { margin-top: 0 !important; }
+
+/* the index, grouped by year. The highlighter marks each line of a title that wraps. */
+.index li[aria-current] a, .more li[aria-current] a { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.index .year, .more .year { font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--pencil); margin: 0; }
+.index ol + .year, .more ol + .year { margin-top: var(--lh); }
+
+/* the index repeated under the text on narrow screens */
+.more a { text-decoration: none; }
+.more li[aria-current] a { background: linear-gradient(100deg, transparent 1%, var(--hl) 3% 97%, transparent 99%); }
+
+/* ---------- Written text (Markdown) ---------- */
+.prose > * { margin: 0; position: relative; z-index: 1; }
+.prose > * + * { margin-top: var(--lh); }
+.prose > h2 { font: 700 1.5rem/var(--lh) "Kalam Text", "Kalam", cursive; margin-top: calc(var(--lh) * 2); }
+.prose > h3 { font: 700 1.2rem/var(--lh) "Kalam Text", "Kalam", cursive; }
+.prose > h2 + *, .prose > h3 + * { margin-top: 0; }
+.prose ul, .prose ol { padding-left: 1.5rem; }
+.prose ul { list-style: "– "; }
+.prose li::marker { color: var(--accent-ink); font-family: "Kalam Text", "Kalam", cursive; }
+.prose blockquote { padding-left: 1.25rem; border-left: 2px solid var(--accent); color: var(--pencil); font-style: italic; }
+.prose blockquote > * { margin: 0; }
+.prose hr { border: 0; height: var(--lh); }
+.prose img { max-width: 100%; height: auto; }
+
+:not(pre) > code {
+  font: 400 .9em "JetBrains Mono Variable", ui-monospace, monospace;
+  background: rgba(34, 32, 28, .06); padding: .05em .3em; border-radius: 3px; line-height: 1;
+}
+
+/* code: a printed slip, taped into the notebook. Lines wrap like print.
+   The tape sticks out over the paper's top and side edges, but stays inside the slip's own box: anything outside
+   would be cut off at the edge of the text area, or (Safari) drawn on the page before. So the box has a transparent
+   strip of one line at the top (the gap above the paper, in place of a margin) and a small inset at the sides.
+   Height: strip + padding + text = whole lines, so the text after it stays on the ruled lines. */
+.prose pre, .slip {
+  position: relative; margin-left: 14px !important; margin-right: 14px !important; margin-top: 0 !important;
+  border-top: var(--lh) solid transparent; background: #fffdf8 padding-box !important;
+  padding: calc(var(--lh) / 2) 1.25rem; transform: rotate(-0.6deg);
+  box-shadow: none; filter: drop-shadow(2px 3px 2.5px rgba(0,0,0,.14));   /* the shadow follows the paper, not the transparent strip */
+  font: 400 .95rem/var(--lh) "JetBrains Mono Variable", ui-monospace, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible !important;   /* !important: Shiki sets overflow-x: auto inline, which cuts off the tape */
+}
+.prose pre code { font: inherit; background: none; padding: 0; }
+.prose pre::before, .prose pre::after, .slip::before, .slip::after {
+  content: ""; position: absolute; top: -11px; width: 70px; height: 22px;   /* across the paper's top edge, inside the strip */
+  background: var(--tape); box-shadow: var(--tape-edge); clip-path: var(--tape-ends);
+}
+.prose pre::before, .slip::before { left: -12px; transform: rotate(-8deg); }
+.prose pre::after, .slip::after { right: -12px; transform: rotate(7deg); }
+
+/* ---------- Turning the page: earlier and later entries ---------- */
+.turn { margin-top: calc(var(--lh) * 2) !important; display: flex; justify-content: space-between; gap: 2rem; font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; }
+.turn a { text-decoration: none; color: var(--pencil); }
+.turn a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+.turn .later { margin-left: auto; text-align: right; }
+
+/* ---------- Projects ---------- */
+.lede { font: 400 1.3rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--pencil); }
+.section-title { font: 700 1.5rem/var(--lh) "Kalam Text", "Kalam", cursive; margin-top: calc(var(--lh) * 2) !important; }
+.section-intro { color: var(--pencil); font-style: italic; }
+.project-name { font: 700 1.25rem/var(--lh) "Kalam Text", "Kalam", cursive; margin-top: var(--lh) !important; }
+.project-name .meta { font-weight: 400; font-size: 1rem; line-height: 1; color: var(--pencil); margin-left: .5rem; }   /* line-height 1: the smaller label must not make the line taller than --lh */
+.project-name + p { margin-top: 0 !important; }
+.points { margin: 0 !important; padding-left: 1.5rem; list-style: "– "; }
+.points li::marker { color: var(--accent-ink); }
+.fixes { list-style: none; padding: 0; margin: 0 !important; }
+.fixes li { display: grid; grid-template-columns: 3.5rem 1fr; column-gap: 1rem; }
+.fixes .n { font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--accent-ink); }
+
+/* ---------- About: a photo taped onto the page ---------- */
+.photo {
+  /* a transparent strip of one line on top holds the tape inside the box (see the code slip); box = 8 lines */
+  float: right; margin: 0 0 var(--lh) 1.5rem !important; border-top: var(--lh) solid transparent;
+  padding: 10px 10px calc(var(--lh) * 8 - var(--lh) - 170px); background: #fffdf8 padding-box;
+  transform: rotate(2deg); filter: drop-shadow(2px 3px 3px rgba(0,0,0,.18));
+}
+.photo img { display: block; width: 160px; height: 160px; object-fit: cover; }
+.photo::before {
+  content: ""; position: absolute; top: -12px; left: calc(50% - 40px); width: 80px; height: 24px;   /* across the top edge, inside the strip */
+  background: var(--tape); box-shadow: var(--tape-edge); clip-path: var(--tape-ends); transform: rotate(-4deg);
+}
+.clear { clear: both; }
+
+/* ---------- Placeholders still to fill in ---------- */
+mark.todo { line-height: 1; background: none; color: var(--accent-ink); font-family: "Kalam Text", "Kalam", cursive; border-bottom: 2px dashed var(--accent); padding: 0; }
+
+/* ---------- Keyboard and screen readers ---------- */
+a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 2px; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; padding: .5rem .9rem; background: var(--paper); color: var(--ink); font: 400 1.1rem/1 "Kalam Text", "Kalam", cursive; border-radius: 6px; }
+.skip:focus { top: 1rem; }
+
+@media (max-width: 46rem) {
+  .photo { float: none; display: block; width: max-content; margin: 0 0 var(--lh) !important; }
+  .turn { flex-direction: column; gap: 0; }
+  .turn .later { margin-left: 0; text-align: left; }
+  .fixes li { grid-template-columns: 1fr; }
+  .more li { flex-direction: row; gap: 1rem; }   /* number and title stay on one line */
+}

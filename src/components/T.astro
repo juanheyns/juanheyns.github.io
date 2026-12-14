@@ -1,0 +1,7 @@
+---
+// Renders a Text value: plain string, or a highlighted placeholder for missing facts.
+import type { Text } from "../data/profile";
+interface Props { value: Text }
+const { value } = Astro.props;
+---
+{typeof value === "string" ? value : <mark class="todo">To add: {value.todo}</mark>}

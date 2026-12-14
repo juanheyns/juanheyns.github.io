@@ -1,0 +1,21 @@
+---
+import { byYear, entryUrl } from "../lib/entries";
+
+interface Props { current?: string; }
+const { current } = Astro.props;
+const years = await byYear();
+---
+<h2>Index</h2>
+{years.map(([year, list]) => (
+  <>
+    <h3 class="year">{year}</h3>
+    <ol>
+      {list.map((e) => (
+        <li aria-current={e.id === current ? "true" : undefined}>
+          <span class="n">{e.data.number}</span>
+          <span><a href={entryUrl(e)}>{e.data.title}</a></span>
+        </li>
+      ))}
+    </ol>
+  </>
+))}

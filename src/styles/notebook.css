@@ -1,0 +1,218 @@
+/* "Kalam Text": Kalam with a smaller glyph area (src/fonts, made by scripts/kalam-text.py). Kalam reaches 1.06em above
+   and 0.53em below the baseline, more than a ruled line. Safari moves a line down until that whole area fits at the
+   top of a column, which pushed text off the lines. The new metrics (0.80 / 0.27em) keep the baseline in place. */
+@font-face {
+  font-family: "Kalam Text"; font-style: normal; font-weight: 400; font-display: block;   /* a fallback cursive looks too different: wait for it (it is preloaded) */
+  src: url("../fonts/kalam-text-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Kalam Text"; font-style: normal; font-weight: 700; font-display: block;
+  src: url("../fonts/kalam-text-700.woff2") format("woff2");
+}
+
+/* The notebook. Ported from brand/notebook-spread.html; every physical value (light, curves, cover gaps, ribbon) was tuned by eye there. */
+
+:root {
+  --paper: #f6f1e3;
+  --paper-edge: #e6dec8;
+  --rule: #d9e1e6;
+  --ink: #22201c;
+  --pencil: #6b665b;
+  --accent: #c8202f;        /* notebook red: ribbon, name dot, links, "continues…" */
+  --accent-ink: #b8202c;    /* red ink: entry numbers, labels, margin notes */
+  --hl: rgba(255, 214, 0, 0.42);   /* yellow highlighter, a colour of its own */
+  --lh: 28px;
+  --rim: 7px;              /* the red cover shows as a rim around the cream endpaper */
+  --endpaper: #e7e4da;     /* cooler and greyer than the pages, so the page block stands out */
+  /* How far the cover reaches past the pages. Each value = rim + the page block on that side
+     (made by scripts/page-stack.py: 15px below the flat part of the page, 14px to the right, 5px to the left) + the endpaper that shows. */
+  --cover-top: 0px;        /* the pages tuck in under the top rim: 4px of red shows over the flat part; the top of the bow reaches the cover edge */
+  --cover-bottom: 27px;
+  --cover-left: 15px;
+  --cover-right: 26px;
+  --shade: rgba(70, 50, 20, 0.22);
+  --desk: #353e48;         /* slate desk */
+  --desk-hi: #4c5764;
+  /* one light source for everything: top left. Shadows fall right and down. */
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(130% 110% at 10% 0%, var(--desk-hi), var(--desk) 65%) no-repeat var(--desk);
+  color: var(--ink); font-family: "Newsreader Variable", Georgia, serif;
+}
+
+/* ---------- The open notebook ---------- */
+.book { position: relative; width: min(96rem, 100% - 5rem); margin: 4.5rem auto 8rem; display: grid; grid-template-columns: 1fr 1fr; }
+
+/* Hard cover, larger than the pages. Like a real red Moleskine: the red material wraps the board edge and shows
+   only as a rim; inside it, a cream endpaper is glued down. The material is gathered at the corners. */
+.cover {
+  position: absolute; inset: calc(var(--cover-top) * -1) calc(var(--cover-right) * -1) calc(var(--cover-bottom) * -1) calc(var(--cover-left) * -1); z-index: 0; border-radius: 18px;
+  background:
+    radial-gradient(12px 12px at 7px 7px, rgba(255,255,255,.22), rgba(60,0,8,.28) 55%, transparent 72%),
+    radial-gradient(12px 12px at calc(100% - 7px) 7px, rgba(255,255,255,.16), rgba(60,0,8,.3) 55%, transparent 72%),
+    radial-gradient(12px 12px at 7px calc(100% - 7px), rgba(255,255,255,.12), rgba(60,0,8,.32) 55%, transparent 72%),
+    radial-gradient(12px 12px at calc(100% - 7px) calc(100% - 7px), rgba(255,255,255,.08), rgba(60,0,8,.36) 55%, transparent 72%),
+    linear-gradient(135deg, #d42c39 0%, #b81f2c 45%, #8c1520 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,.28),
+    inset -1px -1px 0 rgba(60,0,8,.6),
+    3px 4px 6px rgba(0,0,0,.35),
+    18px 26px 50px rgba(0,0,0,.45);
+}
+/* the endpaper: two boards, with a strip of the red spine between them. The rim under the turned-in material is
+   slightly raised, so it casts a thin shadow down and right onto the endpaper. */
+.cover::before {
+  content: ""; position: absolute; inset: var(--rim); border-radius: calc(18px - var(--rim));
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%, rgba(40,30,10,.06)),
+    linear-gradient(90deg, var(--endpaper) 0 calc(50% - 4px), transparent calc(50% - 4px) calc(50% + 4px), var(--endpaper) calc(50% + 4px));
+  box-shadow: inset 1.5px 1.5px 2px rgba(60,0,8,.35), inset -1px -1px 0 rgba(255,255,255,.4);
+}
+.cover::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 14px); width: 28px;
+  background: linear-gradient(90deg, transparent, rgba(40,15,10,.4) 40% 60%, transparent);
+}
+
+/* the page edges, the stack of pages under them and the .sag elements: see page-edges.css (generated) */
+
+/* ribbon: fixed at the head of the spine. It lies in the fold with a little drift,
+   goes over the edge of the cover and falls onto the desk. Woven: ribs across, threads along. */
+.ribbon {
+  position: absolute; z-index: 3; left: calc(50% - 24px); top: 1px; bottom: 0; width: 48px;
+  pointer-events: none;
+  filter: drop-shadow(1.5px 1.5px 1.2px rgba(0,0,0,.35));
+}
+.ribbon-body {
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(72,0,10,.13) 0 1px, rgba(255,170,176,.06) 1px 2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 1000' preserveAspectRatio='none'%3E%3Cpath d='M18 0 C18 380 19.5 720 24 1000 L36 1000 C31.5 720 30 380 30 0 Z' fill='%23c8202f'/%3E%3Cpath d='M21.5 0 C21.5 380 23 720 27.5 1000' fill='none' stroke='rgba%28255%2C178%2C184%2C.2%29' stroke-width='.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M24.5 0 C24.5 380 26 720 30.5 1000' fill='none' stroke='rgba%28255%2C178%2C184%2C.13%29' stroke-width='.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M27.5 0 C27.5 380 29 720 33.5 1000' fill='none' stroke='rgba%2880%2C0%2C12%2C.12%29' stroke-width='.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M18.8 0 C18.8 380 20.3 720 24.8 1000' fill='none' stroke='rgba%28242%2C122%2C132%2C.75%29' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M29 0 C29 380 30.5 720 35 1000' fill='none' stroke='rgba%2880%2C0%2C12%2C.55%29' stroke-width='2.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  /* the ribbon's shape, with slightly rounded top corners (a fixed-size tip, so the radius never stretches) */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 1000' preserveAspectRatio='none'%3E%3Cpath d='M18 0 C18 380 19.5 720 24 1000 L36 1000 C31.5 720 30 380 30 0 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10'%3E%3Crect x='18' y='0' width='12' height='20' rx='2.5'/%3E%3C/svg%3E") 0 0 / 48px 10px no-repeat, linear-gradient(#000, #000) 0 10px / 100% 100% no-repeat;
+  -webkit-mask-composite: source-in, source-over;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 1000' preserveAspectRatio='none'%3E%3Cpath d='M18 0 C18 380 19.5 720 24 1000 L36 1000 C31.5 720 30 380 30 0 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10'%3E%3Crect x='18' y='0' width='12' height='20' rx='2.5'/%3E%3C/svg%3E") 0 0 / 48px 10px no-repeat, linear-gradient(#000, #000) 0 10px / 100% 100% no-repeat;
+  mask-composite: intersect, add;
+}
+.ribbon-tail { position: absolute; top: 100%; left: 0; overflow: visible; }
+
+.page {
+  position: relative; z-index: 1;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px) var(--lh))
+      0 calc(var(--lh) * 3 - 6px) / 100% calc(100% - var(--lh) * 4) no-repeat,
+    var(--paper);
+  line-height: var(--lh); font-size: 1.15rem;
+}
+/* the ruled lines bow with the page: see the displacement filters in page-edges.css */
+/* the shadow in the fold */
+.page::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+.page.left {
+  border-radius: 14px 0 0 14px;
+  padding: calc(var(--lh) * 4) 4rem calc(var(--lh) * 3) 4.5rem;  /* one line lower than the right page: room for the header */
+}
+/* left page: lit at the outer edge, slopes away from the light into a wide soft shadow at the fold */
+.page.left::after { background: linear-gradient(to right, rgba(255,255,255,.2), transparent 30%, rgba(70,50,20,.04) 58%, rgba(70,50,20,.12) 84%, rgba(70,50,20,.28)); }
+
+.page.right {
+  border-radius: 0 14px 14px 0;
+  padding: calc(var(--lh) * 3) 4.5rem calc(var(--lh) * 3) 4rem;
+}
+/* right page: a narrow crease, then it rises towards the light, then curves down a little at the outer edge */
+.page.right::after { background: linear-gradient(to right, rgba(70,50,20,.22), rgba(70,50,20,.06) 1rem, rgba(255,255,255,.24) 3.5rem, transparent 35%, transparent 82%, rgba(70,50,20,.07)); }
+.page.right > .top, .page.right > .more { display: none; }
+.page.left > .top { top: var(--lh); }   /* name and menu one ruled line down */
+
+/* ---------- Header on the page ---------- */
+.top { position: absolute; top: 0; left: 4.5rem; right: 4rem; height: calc(var(--lh) * 3); display: flex; align-items: center; justify-content: space-between; gap: 1rem; z-index: 1; }
+.name { font: 700 1.6rem/1 "Kalam Text", "Kalam", cursive; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.name span { color: var(--accent); }
+nav { display: flex; gap: 1.5rem; font: 400 1.15rem/1 "Kalam Text", "Kalam", cursive; }
+nav a { color: var(--pencil); text-decoration: none; }
+nav a[aria-current] { color: var(--ink); background: linear-gradient(transparent 55%, var(--hl) 55% 92%, transparent 92%); padding: 0 .15em; }
+
+/* ---------- Everything below sits on the ruled lines ---------- */
+.page > :not(.top) { margin: 0; position: relative; z-index: 1; }
+.entry-meta { font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--accent-ink); }
+h1 { font: 700 2.7rem/calc(var(--lh) * 2) "Kalam Text", "Kalam", cursive; letter-spacing: -0.01em; margin-bottom: var(--lh) !important; }
+p + p { margin-top: var(--lh) !important; }
+
+.experiment {
+  margin: var(--lh) 0 !important;
+  border: 2px solid var(--ink);
+  border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
+  padding: calc(var(--lh) / 2 - 2px) 1.25rem;   /* padding + border = half a line: text stays on the ruled lines */
+  display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1rem;
+}
+.experiment dt { font: 700 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--accent-ink); }
+.experiment dd { margin: 0; }
+mark { background: linear-gradient(100deg, transparent 2%, var(--hl) 4% 96%, transparent 98%); color: inherit; padding: 0 .2em; }
+
+.slip {
+  margin: var(--lh) 0 !important;
+  background: #fffdf8; padding: calc(var(--lh) / 2) 1.25rem; transform: rotate(-0.6deg);
+  box-shadow: 2px 3px 5px rgba(0,0,0,.14);
+  font: 400 .95rem/var(--lh) "JetBrains Mono Variable", ui-monospace, monospace; white-space: pre; overflow-x: auto;
+}
+.slip::before, .slip::after {
+  content: ""; position: absolute; top: -10px; width: 70px; height: 22px;
+  background: var(--tape); box-shadow: var(--tape-edge); clip-path: var(--tape-ends);
+}
+.slip::before { left: -14px; transform: rotate(-8deg); }
+.slip::after { right: -14px; transform: rotate(7deg); }
+.slip .c { color: var(--accent-ink); }
+
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .18em; }
+
+/* margin note: written on the left page, pointing across the fold */
+.note {
+  position: absolute !important; left: -12.5rem; width: 7rem;
+  font: 400 1rem/1.25 "Kalam Text", "Kalam", cursive; color: var(--accent-ink); transform: rotate(-3deg);
+}
+.note::after { content: "→"; display: block; text-align: right; font-size: 1.3rem; }
+
+.more { margin-top: calc(var(--lh) * 2) !important; }
+.more h2, .index h2 { font: 700 1.5rem/var(--lh) "Kalam Text", "Kalam", cursive; margin: 0; }
+.more ol, .index ol { list-style: none; padding: 0; margin: 0; }
+.more li, .index li { display: flex; gap: 1rem; }
+.more .n, .index .n { font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--accent-ink); min-width: 2.5rem; }
+.more .r { color: var(--pencil); font-style: italic; }
+
+.hand { font: 400 1.3rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--pencil); }
+.index { margin-top: var(--lh) !important; }
+.index a { text-decoration: none; }
+.index a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.index li[aria-current] a { background: linear-gradient(100deg, transparent 1%, var(--hl) 3% 97%, transparent 99%); }
+
+/* ---------- Narrow screens: one page, spine on the left ---------- */
+@media (max-width: 60rem) {
+  :root { --cover-left: 13px; --cover-right: 24px; --cover-top: 0px; --cover-bottom: 25px; --rim: 5px; }
+  .book { display: block; width: min(44rem, 100% - 3rem); }
+  .page.left { display: none; }
+  .page.right > .top, .page.right > .more { display: flex; }
+  .page.right > .more { display: block; }
+  .page.right { padding: calc(var(--lh) * 3) 4rem calc(var(--lh) * 3) 6rem; }
+  .page.right .top { left: 6rem; right: 4rem; }
+  .cover::after { left: -2px; width: 18px; background: linear-gradient(90deg, rgba(60,0,8,.5), transparent); }   /* the spine is on the left here */
+  .cover::before { background: linear-gradient(135deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%, rgba(40,30,10,.06)), var(--endpaper); }   /* one board: no spine strip */
+  .page.left::after { display: none; }
+  .sag.left { display: none; }
+  .sag.right { left: 0; }
+  .ribbon { z-index: 0; left: calc(2.75rem - 24px); top: 2rem; }
+  .ribbon-tail { top: calc(100% - 8px); }
+  .note { left: -5.5rem; width: 5rem; }
+}
+@media (max-width: 46rem) {
+  .page.right { padding: calc(var(--lh) * 3) 1.5rem calc(var(--lh) * 3) 2.25rem; }
+  .page.right .top { left: 2.25rem; right: 1.5rem; gap: .75rem; }
+  .name { font-size: 1.3rem; }
+  nav { gap: .75rem; font-size: .95rem; }
+  .note { position: relative !important; left: 0; width: auto; transform: none; line-height: var(--lh); font-size: 1.1rem; }
+  .note::after { content: ""; }
+  h1 { font-size: 2.1rem; }
+  .experiment { grid-template-columns: 1fr; }
+  .more li { flex-direction: column; gap: 0; }
+}
