@@ -14,7 +14,7 @@ export const person = {
   ],
   links: [
     { label: "GitHub", href: "https://github.com/juanheyns" as Text },
-    { label: "LinkedIn", href: todo("LinkedIn profile URL") },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/profile-juanh/" },
   ],
 };
 
