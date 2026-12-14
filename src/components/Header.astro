@@ -1,10 +1,9 @@
 ---
-export type Section = "notebook" | "projects" | "about" | "none";
+export type Section = "notebook" | "about" | "none";
 interface Props { section: Section; }
 const { section } = Astro.props;
 const links = [
   { id: "notebook", label: "Notebook", href: "/" },
-  { id: "projects", label: "Projects", href: "/projects/" },
   { id: "about", label: "About", href: "/about/" },
 ];
 ---

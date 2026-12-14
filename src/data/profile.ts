@@ -1,4 +1,4 @@
-// Text for the Projects and About pages. Notebook entries live in src/content/notebook/.
+// Text for the About page, and the project list kept for future notebook entries (the Projects page was removed). Entries live in src/content/notebook/.
 // A value wrapped in todo("...") renders as a highlighted placeholder until you replace it.
 
 export type Text = string | { todo: string };
