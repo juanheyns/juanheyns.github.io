@@ -14,7 +14,7 @@ repos:
 related: [one-window-for-all-my-agents]
 ---
 
-brnr is part of my ongoing experiments with agents in my personal workflow.
+[brnr](https://brnrhq.github.io/brnr/) is part of my ongoing experiments with agents in my personal workflow.
 
 The main goal was to start an agent session, have a conversation, and then go away and let a supervisor agent poll the session and keep it working without me.
 
@@ -23,5 +23,3 @@ brnr runs each session behind a host. I talk to it from an [ACP](https://agentcl
 This makes every session a full session, not just a subagent. It had another benefit too. I have a few subscriptions (Claude, Codex and Cursor), so I can use an agent from one vendor to monitor agents from the others.
 
 I was already thinking in this direction earlier in the year, when I built [blemees](/notebook/one-window-for-all-my-agents/) in Python. But for this tool I felt Rust was the best choice. Agents also do very well with Rust, so unless there is a good reason not to, I now look at Rust first for tools like this.
-
-[Read the brnr docs.](https://brnrhq.github.io/brnr/)
