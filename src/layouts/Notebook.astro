@@ -106,6 +106,8 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
       <div class="snaps" aria-hidden="true"></div>
     </main>
     </div>
+    <!-- turning a page: a soft shadow sweeps across the spread while the next text is drawn -->
+    <div class="sweep" aria-hidden="true"></div>
 
     <span class="folio left" aria-hidden="true">1</span>
     <span class="folio right" aria-hidden="true">2</span>
@@ -179,11 +181,20 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
       i = Math.min(count - 1, Math.max(0, i));
       if (i === page) return;
       if (still.matches) { flow.scrollTo({ left: i * step }); return; }
-      flow.classList.add("turning");
-      setTimeout(() => { flow.scrollTo({ left: i * step }); flow.classList.remove("turning"); }, 140);
+      // The text fades out and a shadow sweeps across (both on their own layers: they keep moving while Safari
+      // draws the bowed text of the next page). The text fades back in once that drawing is done.
+      const bk = document.querySelector<HTMLElement>(".book")!;
+      bk.removeAttribute("data-turn"); void bk.offsetWidth;   // start the sweep again, also during a sweep
+      bk.dataset.turn = i > page ? "next" : "prev";
+      bk.classList.add("turning");
+      setTimeout(() => {
+        flow.scrollTo({ left: i * step });
+        requestAnimationFrame(() => requestAnimationFrame(() => bk.classList.remove("turning")));
+      }, 120);
     }
 
     flow.addEventListener("scroll", update, { passive: true });
+    document.querySelector(".sweep")!.addEventListener("animationend", () => document.querySelector(".book")!.removeAttribute("data-turn"));
 
     // Swipes. The flow is not a native scroller (see paging.css), so a sideways swipe turns the page here:
     // one turn per gesture, on a trackpad or a touch screen.

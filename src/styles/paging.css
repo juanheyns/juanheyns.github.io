@@ -25,11 +25,9 @@ body { display: flow-root; }   /* the book's margins stay inside body, so the pa
      The script turns pages by setting scrollLeft, and handles swipes itself. */
   overflow: hidden;
   scrollbar-width: none;
-  transition: opacity .14s ease;
   outline: none;
 }
 .flow::-webkit-scrollbar { display: none; }
-.flow.turning { opacity: 0; }
 
 .columns {
   height: 100%; pointer-events: auto; touch-action: pan-y pinch-zoom;   /* sideways swipes turn the page (script) */
@@ -135,13 +133,32 @@ h1 { break-inside: avoid; }
    on one shared layer, any change (a hover, a page number) ran all three filters again. */
 html:not(.plain) :is(.page.left, .page.right, .bow) { will-change: transform; }
 
-/* From one note to the next: the browser keeps the old page on screen until the new one is drawn, then fades across. */
-@view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: .15s; }
+/* Turning a page: the text fades out, a soft shadow sweeps across the spread (as the turning page passes over it),
+   and the text of the next page fades in once it is drawn. Opacity and transform only, on their own layers:
+   they keep moving while Safari draws the bowed text. */
+html:not(.plain) .bow { transition: opacity .12s ease; }
+.book.turning .bow { opacity: 0; }
+.sweep { position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: var(--page-h); overflow: hidden; pointer-events: none; }
+.sweep::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 100%; opacity: 0; will-change: transform, opacity;
+  background: linear-gradient(to right, transparent, rgba(70,50,20,.05) 4rem, rgba(70,50,20,.11) 8.5rem, rgba(255,255,255,.14) 10rem, transparent 12rem) no-repeat;
+}
+.book[data-turn="next"] .sweep::before { animation: sweep-next .55s cubic-bezier(.45,0,.25,1); }
+.book[data-turn="prev"] .sweep::before { animation: sweep-prev .55s cubic-bezier(.45,0,.25,1); }
+@keyframes sweep-next {
+  from { transform: translateX(100%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(-12rem); opacity: 0; }
+}
+/* back: the same band, mirrored (it lies at the right end of the strip) and moving the other way */
+.book[data-turn="prev"] .sweep::before {
+  background: linear-gradient(to left, transparent, rgba(70,50,20,.05) 4rem, rgba(70,50,20,.11) 8.5rem, rgba(255,255,255,.14) 10rem, transparent 12rem) no-repeat;
+}
+@keyframes sweep-prev {
+  from { transform: translateX(-100%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(12rem); opacity: 0; }
+}
+.plain .sweep { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow, .corner { transition: none; }
-  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .bow, .corner { transition: none; }
 }
 
 /* ---------- Narrow screens: one page at a time, the index at the end ---------- */
