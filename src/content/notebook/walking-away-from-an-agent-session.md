@@ -20,6 +20,8 @@ The main goal was to start an agent session, have a conversation, and then go aw
 
 brnr runs each session behind a host. I talk to it from an [ACP](https://agentclientprotocol.com/) client, interactively, and the supervisor agent talks to it through the command line. That gives me the flexibility I wanted: I can drop into a session any time I want, and hand control back to the supervisor when I am done.
 
+<figure class="sketch" data-sketch="brnr"></figure>
+
 This makes every session a full session, not just a subagent. It had another benefit too. I have a few subscriptions (Claude, Codex and Cursor), so I can use an agent from one vendor to monitor agents from the others.
 
 I was already thinking in this direction earlier in the year, when I built [blemees](/notebook/one-window-for-all-my-agents/) in Python. But for this tool I felt Rust was the best choice. Agents also do very well with Rust, so unless there is a good reason not to, I now look at Rust first for tools like this.

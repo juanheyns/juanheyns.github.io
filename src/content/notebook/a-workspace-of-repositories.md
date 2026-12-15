@@ -12,4 +12,6 @@ With atmux I wanted many agents in one window. But the more important idea was a
 
 That way I could create several workspaces, each focused on a different application made of services whose code lives in different git repositories. Where I work now, the organization has many repositories that depend on each other, and we compose applications from different APIs and services.
 
+<figure class="sketch" data-sketch="atmux"></figure>
+
 Now I am experimenting with Matt Pocock's [home repo pattern](https://www.aihero.dev/the-home-repo-pattern). I think it is a more flexible, less hands-on way to reach the same goal.

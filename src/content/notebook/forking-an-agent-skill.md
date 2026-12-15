@@ -17,6 +17,8 @@ When I work alone with my own skills, I can keep track of it myself. In a team i
 
 So I started to think of skills as software. You can fork a skill and make your own changes, and you can send suggested changes back upstream.
 
+<figure class="sketch" data-sketch="new-tricks"></figure>
+
 Then the idea grew: how do I find good skills to build my library from in the first place? That is where the VS Code extension came in. It brings together data from several skill directories and shows it in one view.
 
 ### Still to explore

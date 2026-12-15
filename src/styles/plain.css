@@ -78,3 +78,6 @@ nav a, .view { white-space: nowrap; }
   .plain :is(nav, .skip, .desk-foot) { display: none !important; }
   .plain .book { width: auto; margin: 0; }
 }
+/* no ruled lines here: a sketch takes its natural height */
+.plain .prose .sketch { height: auto; }
+.plain .sketch svg { height: auto; }

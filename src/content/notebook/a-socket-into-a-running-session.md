@@ -15,6 +15,8 @@ repos:
 
 Claude Code had just released [channels](https://code.claude.com/docs/en/channels), and I wanted to find out if I could extend the channels interface to receive messages from any source.
 
+<figure class="sketch" data-sketch="socketchat"></figure>
+
 At the time of writing, Claude provides officially sanctioned channels for personal subscriptions. On a Team or Enterprise subscription you can load any channel through managed configuration. Otherwise you have to run it as a development channel:
 
 ```sh

@@ -12,6 +12,8 @@ blemees has several parts. I will probably break the ideas out into separate too
 
 When I built it, I still thought of agent sessions as interactive only. Managing many windows was hard, and I wanted one interface for my Claude and Codex agents. That is where the agent daemon (a process host) and its terminal client came in: one UI that lists all my sessions.
 
+<figure class="sketch" data-sketch="blemees"></figure>
+
 I could add more information to that UI, such as open pull requests. I was clearly not the only one with this itch: Claude Code now has [mods](https://code.claude.com/docs/en/plugins/mods/overview), which allow many kinds of customization.
 
 With the peer service in blemees, agent sessions can talk to each other and still be interactive sessions. To some extent that is very similar to what I do with [brnr](/notebook/walking-away-from-an-agent-session/) now. I have since discovered [AionUi](https://www.aionui.com/en/), which has an MCP server for agent-to-agent communication and the idea of "agent identities". That is also very much in line with what I was thinking.

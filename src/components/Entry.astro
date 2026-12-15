@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import Sketches from "./Sketches.astro";
 import { entries, entryMeta, entryUrl, type Entry } from "../lib/entries";
 
 interface Props { entry: Entry; }
@@ -26,7 +27,7 @@ const repos = entry.data.repos;
   </dl>
 )}
 
-<div class="prose"><Content /></div>
+<div class="prose"><Sketches><Content /></Sketches></div>
 
 {/* "See also" (the related entries) is hidden for now; to show it again:
 {related.length > 0 && (

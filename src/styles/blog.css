@@ -108,3 +108,8 @@ a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; bor
   .fixes li { grid-template-columns: 1fr; }
   .more li { flex-direction: row; gap: 1rem; }   /* number and title stay on one line */
 }
+
+/* ---------- Hand-drawn sketches (src/sketches): a whole number of ruled lines high, scaled to the page width ---------- */
+.prose .sketch { margin: 0; height: calc(var(--lh) * var(--lines)); break-inside: avoid; }
+.sketch svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sketch text { font-family: "Kalam Text", "Kalam", cursive; }

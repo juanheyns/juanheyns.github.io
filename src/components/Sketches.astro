@@ -1,0 +1,6 @@
+---
+// Puts the hand-drawn sketches (src/sketches) into the HTML of a note.
+import { fillSketches } from "../sketches/index.mjs";
+const html = await Astro.slots.render("default");
+---
+<Fragment set:html={fillSketches(html)} />
