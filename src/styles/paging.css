@@ -131,8 +131,17 @@ h1 { break-inside: avoid; }
 .corner:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .corner[hidden] { display: none; }
 
+/* Speed: each filtered part on its own layer. Safari draws the bow filters on the processor, at screen resolution;
+   on one shared layer, any change (a hover, a page number) ran all three filters again. */
+html:not(.plain) :is(.page.left, .page.right, .bow) { will-change: transform; }
+
+/* From one note to the next: the browser keeps the old page on screen until the new one is drawn, then fades across. */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .15s; }
+
 @media (prefers-reduced-motion: reduce) {
   .flow, .corner { transition: none; }
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 
 /* ---------- Narrow screens: one page at a time, the index at the end ---------- */

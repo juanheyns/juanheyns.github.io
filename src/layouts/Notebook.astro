@@ -68,7 +68,7 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
       Promise.race([parsed.then(ready), new Promise((r) => setTimeout(r, 3000))]).then(show, show);
     })();
   </script>
-  <style is:inline>.wait-fonts body { visibility: hidden; }</style>
+  <style is:inline>.wait-fonts :is(.bow, .page > *, .folio, .cont, .desk-foot) { visibility: hidden; }</style>   <!-- the book shows at once; its text waits for the fonts -->
   <meta name="theme-color" content="#353e48">
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
