@@ -75,6 +75,6 @@ nav a, .view { white-space: nowrap; }
 
 @media print {
   html.plain body { background: none; }
-  .plain :is(nav, .skip, .turn, .desk-foot) { display: none !important; }
+  .plain :is(nav, .skip, .desk-foot) { display: none !important; }
   .plain .book { width: auto; margin: 0; }
 }

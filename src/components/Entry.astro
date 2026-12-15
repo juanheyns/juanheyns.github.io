@@ -7,10 +7,7 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const x = entry.data.experiment;
 
-const list = await entries(); // notebook order: oldest first
-const i = list.findIndex((e) => e.id === entry.id);
-const earlier = i > 0 ? list[i - 1] : undefined;
-const later = i >= 0 && i < list.length - 1 ? list[i + 1] : undefined;
+const list = await entries();
 
 // "See also": the entries this one names, and the entries that name this one.
 for (const id of entry.data.related) {
@@ -38,9 +35,3 @@ const repos = entry.data.repos;
   <p class="refs"><span class="label">Code</span> {repos.map((r, k) => <>{k > 0 && ", "}<a href={r.href}>{r.label}</a></>)}</p>
 )}
 
-{(earlier || later) && (
-  <nav class="turn" aria-label="More entries">
-    {earlier && <a class="earlier" href={entryUrl(earlier)}>Earlier: {earlier.data.title}</a>}
-    {later && <a class="later" href={entryUrl(later)}>Later: {later.data.title}</a>}
-  </nav>
-)}
