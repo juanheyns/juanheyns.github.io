@@ -9,6 +9,9 @@ experiment:
   tried: brnr, a host for agent sessions. I use it from an editor; the supervisor uses it from the command line.
   result: I can drop into a session at any time,
   resultNote: and hand control back to the supervisor.
+repos:
+  - { label: brnrhq/brnr, href: "https://github.com/brnrhq/brnr" }
+related: [one-window-for-all-my-agents]
 ---
 
 [brnr](https://github.com/brnrhq/brnr) is part of my ongoing experiments with agents in my personal workflow.
@@ -19,6 +22,6 @@ brnr runs each session behind a host. I talk to it from an [ACP](https://agentcl
 
 This makes every session a full session, not just a subagent. It had another benefit too. I have a few subscriptions (Claude, Codex and Cursor), so I can use an agent from one vendor to monitor agents from the others.
 
-I was already thinking in this direction earlier in the year, when I built [blemees](https://github.com/blemees) in Python. But for this tool I felt Rust was the best choice. Agents also do very well with Rust, so unless there is a good reason not to, I now look at Rust first for tools like this.
+I was already thinking in this direction earlier in the year, when I built [blemees](/notebook/one-window-for-all-my-agents/) in Python. But for this tool I felt Rust was the best choice. Agents also do very well with Rust, so unless there is a good reason not to, I now look at Rust first for tools like this.
 
 [Read the brnr docs.](https://brnrhq.github.io/brnr/)

@@ -9,6 +9,9 @@ experiment:
   tried: A read-only profile, then a sandbox.
   result: The profile alone fails.
   resultNote: The sandbox works.
+repos:
+  - { label: juanheyns/agent-aws, href: "https://github.com/juanheyns/agent-aws" }
+related: [one-window-for-all-my-agents]
 ---
 
 I wanted to give a coding agent read-only access to AWS. I have admin, so I switched the agent to a read-only profile and moved on. That was not enough.

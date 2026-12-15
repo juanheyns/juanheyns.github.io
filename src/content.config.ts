@@ -23,6 +23,11 @@ const notebook = defineCollection({
         resultNote: z.string().optional(), // follows the highlight, not highlighted
       })
       .optional(),
+    // The experiment's own source code, listed under the entry as "Code".
+    repos: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
+    // Ids of related entries (file names without .md), listed as "See also". One side is enough:
+    // the other entry shows the link back automatically.
+    related: z.array(z.string()).default([]),
     // Drafts show with `npm run dev`, never in the built site.
     draft: z.boolean().default(false),
   }),

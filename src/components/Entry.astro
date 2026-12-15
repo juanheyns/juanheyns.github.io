@@ -11,6 +11,13 @@ const list = await entries(); // notebook order: oldest first
 const i = list.findIndex((e) => e.id === entry.id);
 const earlier = i > 0 ? list[i - 1] : undefined;
 const later = i >= 0 && i < list.length - 1 ? list[i + 1] : undefined;
+
+// "See also": the entries this one names, and the entries that name this one.
+for (const id of entry.data.related) {
+  if (!list.some((e) => e.id === id)) throw new Error(`${entry.id}: related entry "${id}" does not exist (or is a draft)`);
+}
+const related = list.filter((e) => e.id !== entry.id && (entry.data.related.includes(e.id) || e.data.related.includes(entry.id)));
+const repos = entry.data.repos;
 ---
 <p class="entry-meta">{entryMeta(entry)}</p>
 
@@ -23,6 +30,13 @@ const later = i >= 0 && i < list.length - 1 ? list[i + 1] : undefined;
 )}
 
 <div class="prose"><Content /></div>
+
+{repos.length > 0 && (
+  <p class="refs"><span class="label">Code</span> {repos.map((r, k) => <>{k > 0 && ", "}<a href={r.href}>{r.label}</a></>)}</p>
+)}
+{related.length > 0 && (
+  <p class="refs"><span class="label">See also</span> {related.map((e, k) => <>{k > 0 && ", "}<a href={entryUrl(e)}>{e.data.title}</a></>)}</p>
+)}
 
 {(earlier || later) && (
   <nav class="turn" aria-label="More entries">

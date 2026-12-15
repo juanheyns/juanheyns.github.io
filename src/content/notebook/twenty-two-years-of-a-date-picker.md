@@ -5,6 +5,8 @@ title: Twenty-two years of a date picker
 posted: 2026-12-14
 summary: In 2004 I wrote a date picker for Java Swing. I still maintain it.
 draft: true   # add the story below, then remove this line
+repos:
+  - { label: JDatePicker/JDatePicker, href: "https://github.com/JDatePicker/JDatePicker" }
 ---
 
 In 2004 I wrote a date picker for Java Swing. <mark class="todo">To add: why you built it. What was missing in Swing, and what were you working on?</mark>

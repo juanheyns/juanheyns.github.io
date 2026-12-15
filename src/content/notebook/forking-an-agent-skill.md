@@ -4,6 +4,9 @@ number: 4
 title: Forking an agent skill
 posted: 2026-12-15
 summary: New Tricks tracks where my agent skills came from, so I can change someone else's skill and still get their updates.
+repos:
+  - { label: new-tricks/tricks, href: "https://github.com/new-tricks/tricks" }
+related: [one-window-for-all-my-agents]
 ---
 
 With [New Tricks](https://github.com/new-tricks/tricks) I wanted to track the provenance of agent skills. Copying someone's skill into my own skill repository is easy. But what if I want to make changes? How do I still get the upstream updates then?

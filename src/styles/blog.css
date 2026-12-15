@@ -63,6 +63,11 @@
 .prose pre::before, .slip::before { left: -12px; transform: rotate(-8deg); }
 .prose pre::after, .slip::after { right: -12px; transform: rotate(7deg); }
 
+/* ---------- Under an entry: its code and related notes ---------- */
+.prose + .refs { margin-top: calc(var(--lh) * 2) !important; }
+.refs + .refs { margin-top: 0 !important; }
+.refs .label { font: 400 1.15rem/1 "Kalam Text", "Kalam", cursive; color: var(--accent-ink); margin-right: .5rem; }   /* line-height 1: the handwritten label must not make the line taller than --lh */
+
 /* ---------- Turning the page: earlier and later entries ---------- */
 .turn { margin-top: calc(var(--lh) * 2) !important; display: flex; justify-content: space-between; gap: 2rem; font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; }
 .turn a { text-decoration: none; color: var(--pencil); }
