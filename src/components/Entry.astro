@@ -28,9 +28,10 @@ const repos = entry.data.repos;
 
 <div class="prose"><Content /></div>
 
+{/* "See also" (the related entries) is hidden for now; to show it again:
 {related.length > 0 && (
   <p class="refs"><span class="label">See also</span> {related.map((e, k) => <>{k > 0 && ", "}<a href={entryUrl(e)}>{e.data.title}</a></>)}</p>
-)}
+)} */}
 {repos.length > 0 && (
   <p class="refs"><span class="label">Code</span> {repos.map((r, k) => <>{k > 0 && ", "}<a href={r.href}>{r.label}</a></>)}</p>
 )}
