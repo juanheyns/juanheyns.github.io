@@ -21,5 +21,3 @@ Today I was reminded of that talk when I tried to come up with a concept for a w
 
 - Rendering is a bit slow, because of small details such as the pages lifting at the spine and settling again towards the edges.
 - The navigation might confuse someone who comes here for the first time.
-
-The source of this notebook is [on GitHub](https://github.com/juanheyns/juanheyns.github.io).

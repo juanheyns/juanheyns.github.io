@@ -14,7 +14,7 @@ repos:
 related: [one-window-for-all-my-agents]
 ---
 
-[brnr](https://github.com/brnrhq/brnr) is part of my ongoing experiments with agents in my personal workflow.
+brnr is part of my ongoing experiments with agents in my personal workflow.
 
 The main goal was to start an agent session, have a conversation, and then go away and let a supervisor agent poll the session and keep it working without me.
 

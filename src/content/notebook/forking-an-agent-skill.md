@@ -9,7 +9,7 @@ repos:
 related: [one-window-for-all-my-agents]
 ---
 
-With [New Tricks](https://github.com/new-tricks/tricks) I wanted to track the provenance of agent skills. Copying someone's skill into my own skill repository is easy. But what if I want to make changes? How do I still get the upstream updates then?
+With New Tricks I wanted to track the provenance of agent skills. Copying someone's skill into my own skill repository is easy. But what if I want to make changes? How do I still get the upstream updates then?
 
 Some skills are updated and refined all the time, like [Matt Pocock's skills](https://github.com/mattpocock/skills). I don't want to adopt all of them, and I want to make some adjustments to the ones I do take. How do I manage that?
 
