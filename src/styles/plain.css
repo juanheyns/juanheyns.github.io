@@ -73,6 +73,25 @@ nav a, .view { white-space: nowrap; }
   .plain .page-title { font-size: 1.9rem; line-height: calc(var(--lh) * 1.5); }
 }
 
+/* Wide screens: two columns, like the two pages of the notebook. The index on the left (it stays in view while
+   the note scrolls), the note on the right; the name and menu run across the top. The columns' own box steps out
+   of the way (display: contents), so the index, the title and the text are items of one grid. */
+@media screen and (min-width: 64rem) {
+  .plain .book, .plain .desk-foot { width: min(64rem, 100% - 4rem); }
+  .plain .flow { display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 3.5rem; align-items: start; }
+  .plain .columns { display: contents; }
+  .plain .flow > *, .plain .columns > * { grid-column: 2; }
+  .plain .page-title { grid-row: 1; }
+  html.plain .flow .index-col {   /* strong enough to beat the rule that hides the notebook-only parts */
+    display: block !important; grid-column: 1; grid-row: 1 / span 40;
+    position: sticky; top: 1.5rem; margin-top: 0 !important;
+  }
+  .plain .index-col .hand { font-size: 1.15rem; }
+  .plain .index-col li { gap: .6rem; }
+  .plain .index-col .n { min-width: 1.25rem; }
+  .plain .more { display: none !important; }
+}
+
 @media print {
   html.plain body { background: none; }
   .plain :is(nav, .skip, .desk-foot) { display: none !important; }
