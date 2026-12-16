@@ -5,8 +5,9 @@ import atmux from "./atmux.mjs";
 import newTricks from "./new-tricks.mjs";
 import gstack from "./gstack.mjs";
 import blemees from "./blemees.mjs";
+import sessionTemplate from "./session-template.mjs";
 
-export const sketches = { brnr, socketchat, atmux, "new-tricks": newTricks, gstack, blemees };
+export const sketches = { brnr, socketchat, atmux, "new-tricks": newTricks, gstack, blemees, "session-template": sessionTemplate };
 
 // In a note's HTML: fill each sketch figure with its drawing.
 export function fillSketches(html) {
