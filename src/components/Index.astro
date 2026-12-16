@@ -7,7 +7,7 @@ const years = await byYear();
 ---
 <h2>Index</h2>
 {years.map(([year, list]) => (
-  <>
+  <div class="yr">
     <h3 class="year">{year}</h3>
     <ol>
       {list.map((e) => (
@@ -17,5 +17,5 @@ const years = await byYear();
         </li>
       ))}
     </ol>
-  </>
+  </div>
 ))}

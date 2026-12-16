@@ -17,7 +17,7 @@
 /* the index, grouped by year. The highlighter marks each line of a title that wraps. */
 .index li[aria-current] a, .more li[aria-current] a { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .index .year, .more .year { font: 400 1.15rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--pencil); margin: 0; }
-.index ol + .year, .more ol + .year { margin-top: var(--lh); }
+.index .yr + .yr, .more .yr + .yr { margin-top: var(--lh); }
 
 /* the index repeated under the text on narrow screens */
 .more a { text-decoration: none; }

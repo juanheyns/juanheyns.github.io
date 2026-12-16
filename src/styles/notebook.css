@@ -185,6 +185,12 @@ a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--
 .index { margin-top: var(--lh) !important; }
 .index a { text-decoration: none; }
 .index a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+/* The left-page index: each year sits in a column beside its first note, like a ledger, and no blank
+   line between years, so the list keeps to the one page as it grows. */
+html:not(.plain) .index-col .yr { display: grid; grid-template-columns: 3.5rem 1fr; }
+html:not(.plain) .index-col .yr + .yr { margin-top: 0; }
+html:not(.plain) .index-col .yr .year { grid-area: 1 / 1; }
+html:not(.plain) .index-col .yr ol { grid-area: 1 / 2; }
 .index li[aria-current] a { background: linear-gradient(100deg, transparent 1%, var(--hl) 3% 97%, transparent 99%); }
 
 /* ---------- Narrow screens: one page, spine on the left ---------- */
