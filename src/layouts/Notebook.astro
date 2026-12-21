@@ -34,7 +34,7 @@ const docTitle = title === "Juan Heyns" ? title : `${title} | Juan Heyns`;
 const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" class="plain">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -45,15 +45,14 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
   {[kalam400, kalam700, newsreader].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   <!-- Show nothing but the desk until the fonts are in, so the text never changes font after it shows.
        Without JavaScript nothing is hidden; if a font is slow, the page shows after 3 seconds anyway. -->
-  <!-- The plain view (plain.css): the reader's choice, kept in this browser. Without a choice: plain on phones
-       and with reduced motion, the notebook elsewhere. Set here, before the first paint, so the other view never shows first. -->
+  <!-- The plain view (plain.css): the reader's choice, kept in this browser. Without a choice
+       (or without JavaScript): plain. Set here, before the first paint, so the other view never shows first. -->
   <script is:inline>
     (() => {
       const root = document.documentElement;
       let saved = null;
       try { saved = localStorage.getItem("view"); } catch {}
-      const plain = saved ? saved === "plain" : matchMedia("(max-width: 60rem), (prefers-reduced-motion: reduce)").matches;
-      root.classList.toggle("plain", plain);
+      root.classList.toggle("plain", saved !== "notebook");
     })();
   </script>
   <script is:inline>

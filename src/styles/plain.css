@@ -1,7 +1,7 @@
 /* The plain view: the same pages without the notebook. No desk, cover, page stack, bow filters or page turns;
    one column of text that scrolls. Same fonts, pen red and highlighter.
-   <html class="plain"> turns it on: see the script in the head of Notebook.astro (the reader's choice, phones,
-   reduced motion, printing). Imported last, so it wins over the notebook styles. */
+   <html class="plain"> turns it on: see the script in the head of Notebook.astro (the default,
+   unless the reader chose the notebook; always for printing). Imported last, so it wins over the notebook styles. */
 
 html.plain body { background: var(--paper); }
 
