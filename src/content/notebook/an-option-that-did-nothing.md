@@ -12,11 +12,15 @@ repos:
   - { label: sidorares/node-mysql2#2376, href: "https://github.com/sidorares/node-mysql2/pull/2376" }
 ---
 
-I connected to MySQL through RDS Proxy with TLS. I wanted Node to check that the certificate came from Amazon's root CA, but not to compare the host name. node-mysql2 has two options for that: `rejectUnauthorized: true` and `verifyIdentity: false`.
+We put custom domain names (CNAMEs) in front of our database endpoints so we can change or swap out the underlying infrastructure without impacting clients.
 
-It still failed with `Hostname/IP does not match certificate's altnames`. When I looked at the code, the branch that should skip the host name check could never be reached, so `verifyIdentity` had no effect.
+With AWS RDS Proxy, you can require TLS so plaintext connections are rejected, which we want. The catch is that RDS Proxy serves an AWS-managed certificate for its `*.rds.amazonaws.com` endpoint and doesn't let you attach a custom domain certificate. You can still point a CNAME at the proxy, but TLS hostname verification will fail because the certificate doesn't match your CNAME.
 
-The fix gives Node's TLS layer its own identity check, and makes it do nothing when `verifyIdentity` is false:
+So the compromise is to verify that the certificate came from Amazon's root CA (`VERIFY_CA`), while skipping the hostname check. In `node-mysql2`, that's supposed to be two options: `rejectUnauthorized: true` and `verifyIdentity: false`.
+
+It still failed with `Hostname/IP does not match certificate's altnames`. When I looked at the code, the branch that should skip the hostname check could never be reached, so `verifyIdentity` had no effect.
+
+The fix gives Node's TLS layer its own identity check, and makes it a no-op when `verifyIdentity` is false:
 
 ```js
 checkServerIdentity: verifyIdentity
@@ -24,4 +28,6 @@ checkServerIdentity: verifyIdentity
   : function() { return undefined; },
 ```
 
-I [reported the issue](https://github.com/sidorares/node-mysql2/issues/2375) and sent the fix the same day, and the maintainer merged it within a day. I was not the only one with this problem: two older issues show the same error.
+I [reported the issue](https://github.com/sidorares/node-mysql2/issues/2375) and sent the fix the same day, and the maintainer merged it within a day. Two older issues had hit the same error.
+
+What would actually solve this cleanly is if RDS Proxy let you load your own certificate and attach a custom domain directly. Until it does, verifying Amazon's root CA while skipping the hostname check is the workaround.

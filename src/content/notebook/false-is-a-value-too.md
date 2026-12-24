@@ -13,16 +13,14 @@ repos:
   - { label: aws/aws-cdk#28038, href: "https://github.com/aws/aws-cdk/pull/28038" }
 ---
 
-There are good reasons to put a database cluster in a public subnet and still not give its instances a public IP address. In AWS CDK you say so with `publiclyAccessible: false` on each instance.
+The fix was one line. The pull request was more than 3,000.
 
-CDK ignored it. When the cluster was in a public subnet, each Aurora instance got `publiclyAccessible` from the subnet type, and the value you set was never read.
-
-The fix is to use the value you set, and to use the subnet type only when you did not set one:
+We hit a small bug in AWS CDK: if you put an Aurora cluster in a public subnet and explicitly set `publiclyAccessible: false` on its instances, CDK ignored it and went by the subnet type instead. The fix was one operator — using `??` so `false` stays `false` instead of falling back:
 
 ```ts
 publiclyAccessible = props.publiclyAccessible ?? isInPublicSubnet;
 ```
 
-`??` is the important part. It keeps `false`, where `||` would throw it away and fall back to the subnet type.
+What made it memorable wasn't the bug, though — it was what it takes to land a one-line change in CDK. For a fix like this, CDK requires an integration test, and that test brings a full snapshot of the deployed CloudFormation template along with it. So one operator turned into a 3,000+ line diff.
 
-The change is one line, but the pull request has more than 3,000. CDK asks for an integration test with a fix like this, and the test brings a snapshot of the deployed template. I [reported the issue](https://github.com/aws/aws-cdk/issues/28037) in November 2023, and the fix was merged three weeks later.
+I [reported the issue](https://github.com/aws/aws-cdk/issues/28037) in November 2023, and the fix was merged three weeks later.
