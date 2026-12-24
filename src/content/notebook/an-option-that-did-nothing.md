@@ -30,4 +30,6 @@ checkServerIdentity: verifyIdentity
 
 I [reported the issue](https://github.com/sidorares/node-mysql2/issues/2375) and sent the fix the same day, and the maintainer merged it within a day. Two older issues had hit the same error.
 
-What would actually solve this cleanly is if RDS Proxy let you load your own certificate and attach a custom domain directly. Until it does, verifying Amazon's root CA while skipping the hostname check is the workaround.
+What would actually solve this cleanly is if RDS Proxy let you [load your own certificate](https://repost.aws/questions/QU62b3R8mNSdyIBkuWcf2l4w/feature-request-custom-domain-names-and-custom-tls-certificates-acm-for-amazon-rds-proxy) and attach a custom domain directly. Until it does, verifying Amazon's root CA while skipping the hostname check is the workaround.
+
+<span class="note">2026 update</span> Another way to achieve the same goal is to create a NLB which terminates the custom domain name and cert and then connects to the RDS proxy, as described in this blog post: [Preserving custom domain names for Amazon RDS for Db2](https://aws.amazon.com/blogs/database/preserving-custom-domain-names-for-amazon-rds-for-db2/).
