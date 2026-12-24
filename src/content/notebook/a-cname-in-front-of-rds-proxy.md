@@ -1,13 +1,13 @@
 ---
 year: 2024
 number: 1
-title: An option that did nothing
+title: A CNAME in front of RDS Proxy
 posted: 2026-12-15
-summary: In node-mysql2, verifyIdentity false had no effect. The code that should skip the host name check could never run.
+summary: RDS Proxy cannot serve a certificate for your own domain name, so TLS behind a CNAME means skipping the host name check. In node-mysql2, the option for that had no effect.
 experiment:
   question: Why does verifyIdentity false still check the host name?
   tried: An issue, then a three-line fix to node-mysql2.
-  result: Merged the same day.
+  result: Merged within a day.
 repos:
   - { label: sidorares/node-mysql2#2376, href: "https://github.com/sidorares/node-mysql2/pull/2376" }
 ---
@@ -32,4 +32,4 @@ I [reported the issue](https://github.com/sidorares/node-mysql2/issues/2375) and
 
 What would actually solve this cleanly is if RDS Proxy let you [load your own certificate](https://repost.aws/questions/QU62b3R8mNSdyIBkuWcf2l4w/feature-request-custom-domain-names-and-custom-tls-certificates-acm-for-amazon-rds-proxy) and attach a custom domain directly. Until it does, verifying Amazon's root CA while skipping the hostname check is the workaround.
 
-<span class="note">2026 update</span> Another way to achieve the same goal is to create a NLB which terminates the custom domain name and cert and then connects to the RDS proxy, as described in this blog post: [Preserving custom domain names for Amazon RDS for Db2](https://aws.amazon.com/blogs/database/preserving-custom-domain-names-for-amazon-rds-for-db2/).
+<span class="note">2026 update</span> Another way that might achieve the same goal is to create an NLB which terminates the custom domain name and cert and then connects to the RDS proxy, as described in this blog post: [Preserving custom domain names for Amazon RDS for Db2](https://aws.amazon.com/blogs/database/preserving-custom-domain-names-for-amazon-rds-for-db2/). That post is about Db2 though. MySQL negotiates TLS inside its own protocol, after a plaintext greeting, so an NLB may not be able to terminate it in the same way. It might be a solution to explore further.

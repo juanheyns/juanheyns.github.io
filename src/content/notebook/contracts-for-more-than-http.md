@@ -1,9 +1,9 @@
 ---
 year: 2022
 number: 2
-title: Four flags for the model generator
+title: Contracts for more than HTTP
 posted: 2026-12-15
-summary: The AsyncAPI CLI generated TypeScript models with fixed options. I added four flags so you can choose them.
+summary: We do API-first development with OpenAPI, and wanted the same for services that do not talk over HTTP. AsyncAPI got us most of the way, after I added four flags to its model generator.
 experiment:
   question: Can the AsyncAPI CLI generate TypeScript models the way my project needs them?
   tried: Four new flags on the generate models command.
@@ -16,12 +16,12 @@ For HTTP APIs, we do API-first development with OpenAPI specs - generating TypeS
 
 We started introducing AsyncAPI for documenting the contracts between services, looking for the same workflow: define the contract once and generate the TypeScript models from it. We're not completely there yet, I would like to be able to generate the relevant infrastructure too, but at the moment that is defined manually in IaC.
 
-<span class="note">(back in 2022)</span>AsyncAPI v2, `publish` and `subscribe` is written from the client's perspective - so `publish` means your service consumes messages and `subscribe` means it produces them. Generally I feel like this leads to a lot of confusion.
+<span class="note">(back in 2022)</span>In AsyncAPI v2, `publish` and `subscribe` are written from the client's perspective - so `publish` means your service consumes messages and `subscribe` means it produces them. Generally I feel like this leads to a lot of confusion.
 
 <span class="note">AsyncAPI 3.0 (released in December 2023) cleared that up by decoupling channels from operations and switching to explicit `send` and `receive` actions describing what your service actually does.
 </span>
 
-Coming from OpenAPI spec, I am used to the contract being written from the one perspective only, what the service provides. Defining both what a service produces and what it consumes, turns out to be really useful: because each spec declares both sides, you can build a dependency graph of your services directly from the spec.
+Coming from OpenAPI spec, I am used to the contract being written from the one perspective only, what the service provides. Defining both what a service produces and what it consumes turns out to be really useful: because each spec declares both sides, you can build a dependency graph of your services directly from the spec.
 
 On the tooling side, `asyncapi generate models typescript` uses Modelina underneath, which can already produce interfaces or classes, enums or unions, ES modules or CommonJS, and default or named exports. The CLI just didn't let you choose, so you were stuck with the defaults.
 

@@ -1,9 +1,9 @@
 ---
 year: 2023
 number: 1
-title: False is a value too
+title: "One operator, 3,000 lines"
 posted: 2026-12-15
-summary: AWS CDK ignored publiclyAccessible false on Aurora instances in a public subnet. The fix was one operator.
+summary: AWS CDK ignored publiclyAccessible false on Aurora instances in a public subnet. The fix was one operator, but the pull request was more than 3,000 lines.
 experiment:
   question: Can an Aurora cluster sit in a public subnet without public instances?
   tried: publiclyAccessible false on each instance.
@@ -21,8 +21,8 @@ We hit a small bug in AWS CDK: if you put an Aurora cluster in a public subnet a
 publiclyAccessible = props.publiclyAccessible ?? isInPublicSubnet;
 ```
 
-What surprised me wasn't the bug, though - it was what it takes to land a one-line change in CDK. For a fix like this, CDK requires an integration test, and that test brings a full snapshot of the deployed CloudFormation template along with it. 
+What surprised me wasn't the bug, though - it was what it takes to land a one-line change in CDK. For a fix like this, CDK requires an integration test, and that test brings a full snapshot of the deployed CloudFormation template along with it.
 
-<span class="note">2026: maybe not anymore since coding has largely been solved</span>So one operator turned into a 3,000+ line diff, makes we wonder if the cost of maintaining a package like this grows exponentially as it ages.
+<span class="note">2026: maybe not anymore since coding has largely been solved</span>So one operator turned into a 3,000+ line diff, makes me wonder if the cost of maintaining a package like this grows exponentially as it ages.
 
 I [reported the issue](https://github.com/aws/aws-cdk/issues/28037) in November 2023, and the fix was merged three weeks later.

@@ -12,6 +12,8 @@ Earlier this year, Maggie Appleton [described the idea of a "digital garden"](ht
 
 Today I was reminded of that talk when I tried to come up with a concept for a website where I can publish my experiments and notes. The concept I came up with is a red Moleskine-style notebook, where I can write without worrying about the content needing to be perfect.
 
+The notebook is not the default view. To see it, use the "Switch to Notebook Style" option at the bottom of the page.
+
 ### What works
 
 - I really like the look and feel.
