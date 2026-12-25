@@ -241,6 +241,12 @@ const url = new URL(canonical ?? Astro.url.pathname, Astro.site);
     addEventListener("beforeprint", () => { if (!printing) { printing = true; printedFromPlain = plain(); } setView(true); });
     addEventListener("afterprint", () => { printing = false; if (!printedFromPlain) setView(false); });
 
+    // The plain view's index stays in view while the note scrolls, but only if all of it fits in the window.
+    const indexCol = flow.querySelector<HTMLElement>(".index-col")!;
+    const fitIndex = () => indexCol.classList.toggle("fits", indexCol.offsetHeight + 48 <= innerHeight);   /* 1.5rem above and below */
+    new ResizeObserver(fitIndex).observe(indexCol);
+    addEventListener("resize", fitIndex);
+
     new ResizeObserver(measure).observe(flow);
     document.fonts.ready.then(measure);
   </script>

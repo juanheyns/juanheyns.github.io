@@ -84,9 +84,10 @@ nav a, .view { white-space: nowrap; }
   .plain .page-title { grid-row: 1; }
   html.plain .flow .index-col {   /* strong enough to beat the rule that hides the notebook-only parts */
     display: block !important; grid-column: 1; grid-row: 1 / span 40;
-    position: sticky; top: 1.5rem; margin-top: 0 !important;
-    max-height: calc(100vh - 3rem); overflow-y: auto; overscroll-behavior: contain;   /* a short window scrolls the index */
+    margin-top: 0 !important;   /* as long as its list: it never scrolls on its own */
   }
+  /* it stays in view only while all of it fits in the window (the script sets .fits); a longer index scrolls with the page */
+  html.plain .flow .index-col.fits { position: sticky; top: 1.5rem; }
   .plain .index-col .hand { font-size: 1.15rem; }
   .plain .index-col li { gap: .6rem; }
   .plain .index-col .n { min-width: 1.25rem; }
