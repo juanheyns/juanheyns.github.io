@@ -3,7 +3,14 @@
    <html class="plain"> turns it on: see the script in the head of Notebook.astro (the default,
    unless the reader chose the notebook; always for printing). Imported last, so it wins over the notebook styles. */
 
-html.plain body { background: var(--paper); }
+/* Ruled paper: the notebook's lines, across the whole window. The first line is the one the name sits on.
+   Every block below is a whole number of lines high and starts on a line, so the text sits on the lines. */
+html.plain body {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px) var(--lh))
+      0 calc(var(--lh) - 6px) / 100% calc(100% - var(--lh) + 6px) no-repeat,
+    var(--paper);
+}
 
 /* everything that only makes the notebook */
 .plain :is(.cover, .ribbon, .sag, .page.right, .folio, .cont, .corner, .index-col, .title-space, .snaps, .bow-filters) { display: none !important; }
@@ -11,14 +18,15 @@ html.plain body { background: var(--paper); }
 
 .plain .book { display: block; position: static; width: min(42rem, 100% - 3rem); margin: 0 auto 4rem; }
 
-/* the left page only carries the name and menu: a header with one ruled line under it */
+/* the left page only carries the name and menu: one line of the ruled paper, one empty line above it and two below */
 .plain .page {
   display: block; position: static; height: auto; padding: 0; border-radius: 0;
   background: none; clip-path: none; filter: none;
 }
 .plain .page::after { display: none; }
-.plain .page.left { border-bottom: 1px solid var(--rule); margin-bottom: calc(var(--lh) * 2); }
-.plain .page > .top { position: static; height: auto; padding: 1.75rem 0 1rem; visibility: visible; }
+.plain .page.left { margin-bottom: calc(var(--lh) * 2); }
+.plain .page > .top { position: static; height: auto; padding: var(--lh) 0 0; visibility: visible; }
+.plain .name, .plain nav { line-height: var(--lh); }
 
 /* the text: no layer, no columns, no paging */
 .plain .bow { position: static; filter: none; overflow: visible; contain: none; pointer-events: auto; }
@@ -31,17 +39,21 @@ html.plain body { background: var(--paper); }
 .plain .columns > .entry-meta:first-of-type, .plain .columns > .index-col + .title-space + * { margin-top: 0 !important; }
 .plain .more { display: block; }
 
-/* code: a plain block, not a taped slip */
-.plain .prose pre {
-  margin: var(--lh) 0 0 !important; border-top: 0; transform: none; filter: none;
-  background: rgba(34, 32, 28, .05) !important; border-radius: 6px; padding: 14px 1.25rem;
-}
-.plain .prose pre::before, .plain .prose pre::after { display: none; }
+/* Code and the photo keep the notebook's look: paper slips taped onto the ruled page (blog.css). */
 
-/* the photo: no tape, not tilted */
-.plain .photo { transform: none; filter: none; border-top: 0; padding: 0; background: none; }
-.plain .photo::before { display: none; }
-.plain .photo img { border-radius: 6px; }
+/* The photo: beside the text where it floats. On wide screens it is an item of the grid, where nothing floats:
+   it stands above the text, as wide as itself. */
+@media screen and (min-width: 64rem) {
+  .plain .photo { justify-self: start; margin: 0 !important; }
+}
+
+/* The experiment box: the text sits on the ruled lines, which show through. The frame is drawn around it,
+   half a line above and below, in the empty lines that separate the box from the text around it. */
+.plain .experiment { position: relative; border: 0; padding: 0 calc(1.25rem + 2px); }
+.plain .experiment::before {
+  content: ""; position: absolute; inset: calc(var(--lh) / -2) 0; pointer-events: none;
+  border: 2px solid var(--ink); border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
+}
 
 /* the switch between the two styles */
 .view {
@@ -58,9 +70,9 @@ html.plain body { background: var(--paper); }
 .desk-foot { position: relative; width: min(96rem, 100% - 5rem); margin: -2.4rem auto 1rem; text-align: left; }
 .view.on-desk { font: 400 1rem/1.4 "Kalam Text", "Kalam", cursive; color: rgba(236, 232, 222, .72); }
 @media (max-width: 60rem) { .desk-foot { width: min(44rem, 100% - 3rem); padding-left: 6.75rem; } }   /* one page: the ribbon falls at the bottom left, so the switch goes right of it */
-.plain .book { margin-bottom: 2.5rem; }
-.plain .desk-foot { width: min(42rem, 100% - 3rem); margin: 0 auto 3rem; padding: 1.25rem 0 0; border-top: 1px solid var(--rule); }
-.plain .view.on-desk { color: var(--pencil); }
+.plain .book { margin-bottom: calc(var(--lh) * 2); }
+.plain .desk-foot { width: min(42rem, 100% - 3rem); margin: 0 auto calc(var(--lh) * 2); padding: 0; }
+.plain .view.on-desk { color: var(--pencil); line-height: var(--lh); }
 .plain .view.on-desk:hover { color: var(--ink); }
 html:not(.plain) .view.on-desk:hover { color: #fff; }
 
@@ -68,9 +80,9 @@ nav a, .view { white-space: nowrap; }
 
 /* phones: the menu goes on its own line under the name */
 @media (max-width: 46rem) {
-  .plain .page > .top { flex-wrap: wrap; row-gap: .6rem; padding-top: 1.25rem; }
+  .plain .page > .top { flex-wrap: wrap; row-gap: 0; }
   .plain nav { gap: 1.25rem; font-size: 1.05rem; }
-  .plain .page-title { font-size: 1.9rem; line-height: calc(var(--lh) * 1.5); }
+  .plain .page-title { font-size: 1.6rem; line-height: var(--lh); }   /* one ruled line for each line of the title */
 }
 
 /* Wide screens: two columns, like the two pages of the notebook. The index on the left (it stays in view while
@@ -86,14 +98,14 @@ nav a, .view { white-space: nowrap; }
     display: block !important; grid-column: 1; grid-row: 1 / span 40;
     margin-top: 0 !important;   /* as long as its list: it never scrolls on its own */
   }
-  /* it stays in view only while all of it fits in the window (the script sets .fits); a longer index scrolls with the page */
-  html.plain .flow .index-col.fits { position: sticky; top: 1.5rem; }
+  /* The index scrolls with the page. Held in view (position: sticky) it would slide over the ruled lines and sit
+     between them, so that is off while the page is ruled. The script still sets .fits. */
   .plain .index-col .hand { font-size: 1.15rem; }
   .plain .index-col li { gap: .6rem; }
   .plain .index-col .n { min-width: 1.25rem; }
   /* each year beside its first note, as in the notebook, so the index fits the window */
   .plain .index-col .yr { display: grid; grid-template-columns: 3.5rem 1fr; }
-  .plain .index-col .yr + .yr { margin-top: .5rem; }
+  .plain .index-col .yr + .yr { margin-top: 0; }   /* no half lines: the next year starts on the next ruled line */
   .plain .index-col .yr .year { grid-area: 1 / 1; }
   .plain .index-col .yr ol { grid-area: 1 / 2; }
   .plain .more { display: none !important; }
@@ -104,6 +116,3 @@ nav a, .view { white-space: nowrap; }
   .plain :is(nav, .skip, .desk-foot) { display: none !important; }
   .plain .book { width: auto; margin: 0; }
 }
-/* no ruled lines here: a sketch takes its natural height */
-.plain .prose .sketch { height: auto; }
-.plain .sketch svg { height: auto; }

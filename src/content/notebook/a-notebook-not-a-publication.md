@@ -12,7 +12,7 @@ Earlier this year, Maggie Appleton [described the idea of a "digital garden"](ht
 
 Today I was reminded of that talk when I tried to come up with a concept for a website where I can publish my experiments and notes. The concept I came up with is a red Moleskine-style notebook, where I can write without worrying about the content needing to be perfect.
 
-The notebook is not the default view. To see it, use the "Switch to Notebook Style" option at the bottom of the page.
+The notebook is not the default view. To see it, use the "Notebook Form Factor" option at the bottom of the page.
 
 ### What works
 
@@ -21,5 +21,5 @@ The notebook is not the default view. To see it, use the "Switch to Notebook Sty
 
 ### What doesn't work
 
-- Rendering is a bit slow, because of small details such as the pages lifting at the spine and settling again towards the edges.
+- Rendering is a bit slow, because of small details such as the pages lifting at the spine and settling again towards the edges (curved text transforms).
 - The navigation might confuse someone who comes here for the first time.
