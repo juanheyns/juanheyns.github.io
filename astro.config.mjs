@@ -17,6 +17,9 @@ const notebookInk = {
 export default defineConfig({
   site: "https://juanheyns.github.io",
   devToolbar: { enabled: false },
-  redirects: { "/about": "/about-me/" },   // the page's old address
+  redirects: {   // old addresses
+    "/about": "/about-me/",
+    "/notebook/walking-away-from-an-agent-session": "/notebook/a-burner-phone-for-my-agent/",
+  },
   markdown: { shikiConfig: { theme: notebookInk } },
 });
