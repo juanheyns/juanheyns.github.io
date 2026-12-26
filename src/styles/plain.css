@@ -41,10 +41,16 @@ html.plain body {
 
 /* Code and the photo keep the notebook's look: paper slips taped onto the ruled page (blog.css). */
 
-/* The photo: beside the text where it floats. On wide screens it is an item of the grid, where nothing floats:
-   it stands above the text, as wide as itself. */
+/* The photo: to the right of the title, with its top at the top of the title, and the text beside it.
+   Where it floats, it moves up past the title (two lines) and the empty line under it. */
+@media (min-width: 46.01rem) and (max-width: 63.99rem) {
+  html.plain .columns > .index-col + .title-space + .photo { margin-top: calc(var(--lh) * -3) !important; }   /* stronger than the rule that takes the top margin off the first block */
+}
+/* On wide screens it is an item of the grid, where nothing floats: it takes the right end of the title's row
+   and of the next one. The first paragraph goes in that second row and keeps clear of it. */
 @media screen and (min-width: 64rem) {
-  .plain .photo { justify-self: start; margin: 0 !important; }
+  .plain .photo { grid-row: 1 / span 2; justify-self: end; align-self: start; margin: 0 !important; }
+  .plain .photo + p { grid-row: 2; margin-top: 0; margin-right: calc(180px + 1.5rem); }   /* the photo's paper is 180px wide; one empty line under the title (its own margin), not two */
 }
 
 /* The experiment box: the text sits on the ruled lines, which show through. The frame is drawn around it,

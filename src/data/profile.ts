@@ -135,7 +135,3 @@ export const upstream = {
     },
   ],
 };
-
-export const footer = {
-  line: "Looking for the work history? That lives on LinkedIn.",
-};

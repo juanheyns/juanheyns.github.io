@@ -95,6 +95,33 @@
 }
 .clear { clear: both; }
 
+/* ---------- About: written by hand, in ink (the body font is for the notes) ---------- */
+.written { font: 400 1.25rem/var(--lh) "Kalam Text", "Kalam", cursive; }
+
+/* ---------- About: where to reach me. A row of paper tags, each taped on at the top, with a site's mark in ink ---------- */
+/* Like the photo: a transparent strip of one line on top holds the tape inside the box. Box = 4 lines:
+   the strip, then 3 lines of paper (padding 10 + mark 36 + label 28 + padding 10). */
+.tags { list-style: none; display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin: 0 !important; padding: 0 0 0 .5rem; break-inside: avoid; }
+.tags li { height: calc(var(--lh) * 4); }
+.tags a {
+  position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+  width: 5.5rem; height: 100%; border-top: var(--lh) solid transparent; padding: 10px 0;
+  background: #fffdf8 padding-box; color: var(--ink); text-decoration: none;
+  transform: rotate(-2deg); filter: drop-shadow(2px 3px 2.5px rgba(0,0,0,.16)); transition: transform .12s ease;
+}
+.tags li:nth-child(2) a { transform: rotate(1.5deg); }
+.tags li:nth-child(3) a { transform: rotate(-1deg); }
+.tags a::before {
+  content: ""; position: absolute; top: -11px; left: calc(50% - 28px); width: 56px; height: 20px;   /* across the top edge, inside the strip */
+  background: var(--tape); box-shadow: var(--tape-edge); clip-path: var(--tape-ends); transform: rotate(-3deg);
+}
+.tags li:nth-child(2) a::before { transform: rotate(4deg); }
+.tags svg { width: 36px; height: 36px; fill: currentColor; }
+.tags span { font: 400 1rem/var(--lh) "Kalam Text", "Kalam", cursive; color: var(--pencil); }
+.tags li:nth-child(n) a:hover, .tags li:nth-child(n) a:focus-visible { transform: rotate(0deg) translateY(-2px); }   /* :nth-child(n): as strong as the tilt of the 2nd and 3rd tag */
+.tags a:hover span { color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) { .tags a { transition: none; } }
+
 /* ---------- Placeholders still to fill in ---------- */
 mark.todo { line-height: 1; background: none; color: var(--accent-ink); font-family: "Kalam Text", "Kalam", cursive; border-bottom: 2px dashed var(--accent); padding: 0; }
 

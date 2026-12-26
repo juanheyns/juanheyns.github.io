@@ -222,3 +222,8 @@ html:not(.plain) .index-col .yr ol { grid-area: 1 / 2; }
   .experiment { grid-template-columns: 1fr; }
   .more li { flex-direction: column; gap: 0; }
 }
+/* small phones: the name and the menu ("Notebook", "About Me") still fit on the one line */
+@media (max-width: 24rem) {
+  html:not(.plain) .name { font-size: 1.05rem; }
+  html:not(.plain) nav { gap: .45rem; font-size: .8rem; }
+}
